@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>BSJP Decision Copilot</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242e;
+      --border: #2a3140;
+      --text: #eef2f7;
+      --muted: #9aa5b5;
+      --accent: #3b82f6;
+      --green: #10b981;
+      --green-bg: rgba(16,185,129,0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245,158,11,0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239,68,68,0.14);
+      --radius: 14px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    [data-theme="light"] {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f1f4f8;
+      --border: #dce2ec;
+      --text: #111827;
+      --muted: #5b6677;
+      --accent: #2563eb;
+      --green-bg: rgba(16,185,129,0.12);
+      --amber-bg: rgba(245,158,11,0.12);
+      --red-bg: rgba(239,68,68,0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 12px 12px 86px 12px; /* space for mobile bottom nav */
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    /* Header */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 0.76rem; color: var(--muted); }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+
+    button, .btn {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; transition: 0.15s; min-height: 44px;
+    }
+    button:active { transform: scale(0.98); }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.danger { color: var(--red); border-color: rgba(239,68,68,0.4); }
+    button.sm { min-height: 36px; padding: 6px 10px; font-size: 0.78rem; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Desktop Grid vs Mobile Tab View */
+    .grid-main { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; align-items: start; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 0.94rem; font-weight: 700; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.02em;
+    }
+    .badge-buy { background: var(--green-bg); color: var(--green); }
+    .badge-wait { background: var(--amber-bg); color: var(--amber); }
+    .badge-avoid { background: var(--red-bg); color: var(--red); }
+
+    /* Upload Zone */
+    .upload-zone {
+      border: 2px dashed var(--border); border-radius: 12px;
+      padding: 20px 14px; text-align: center; background: var(--surface-2);
+      cursor: pointer; transition: 0.15s; margin-bottom: 12px;
+    }
+    .upload-zone:hover { border-color: var(--accent); }
+    .upload-zone .icon { font-size: 1.7rem; margin-bottom: 6px; }
+    .upload-zone strong { font-size: 0.95rem; display: block; }
+    .upload-zone p { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    .preview-grid { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 12px; }
+    .preview-item {
+      position: relative; width: 72px; height: 104px; border-radius: 8px;
+      overflow: hidden; border: 1px solid var(--border);
+    }
+    .preview-item img { width: 100%; height: 100%; object-fit: cover; }
+    .preview-item button {
+      position: absolute; top: 3px; right: 3px; min-height: 24px; width: 24px;
+      padding: 0; font-size: 0.9rem; border-radius: 50%;
+      background: rgba(0,0,0,0.8); color: #fff; border: none;
+    }
+
+    /* Inputs */
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 11px; font-size: 16px; /* Prevents auto-zoom on iOS/Android */
+      font-family: inherit; min-height: 44px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .col-span-2 { grid-column: span 2; }
+    .col-span-3 { grid-column: span 3; }
+
+    /* Quick Paste Stack */
+    .paste-row { display: flex; gap: 8px; }
+
+    /* Decision Output */
+    .decision-banner {
+      padding: 16px; border-radius: 12px; border: 1px solid var(--border);
+      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .decision-banner.buy { background: var(--green-bg); border-color: rgba(16,185,129,0.45); }
+    .decision-banner.wait { background: var(--amber-bg); border-color: rgba(245,158,11,0.45); }
+    .decision-banner.avoid { background: var(--red-bg); border-color: rgba(239,68,68,0.45); }
+    .decision-status { font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
+    .score-box { text-align: right; flex-shrink: 0; }
+    .score-num { font-size: 1.55rem; font-weight: 800; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 12px;
+    }
+    .kpi .k-label { font-size: 0.74rem; color: var(--muted); }
+    .kpi .k-val { font-size: 1.05rem; font-weight: 800; margin-top: 3px; }
+
+    .veto-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .veto-item {
+      font-size: 0.86rem; padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-2); border-left: 4px solid var(--border);
+    }
+    .veto-item.fail { border-left-color: var(--red); background: var(--red-bg); }
+    .veto-item.warn { border-left-color: var(--amber); background: var(--amber-bg); }
+    .veto-item.pass { border-left-color: var(--green); }
+
+    .verify-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      margin: 14px 0; padding: 12px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 0.85rem; cursor: pointer;
+    }
+    .verify-row input { width: 22px; height: 22px; min-height: 22px; margin-top: 2px; flex-shrink: 0; }
+
+    .status-msg { font-size: 0.82rem; margin-top: 8px; color: var(--muted); }
+    .status-msg.err { color: var(--red); font-weight: 600; }
+    .status-msg.ok { color: var(--green); font-weight: 600; }
+
+    /* Journal Table */
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.74rem; }
+
+    /* Mobile Bottom Navigation */
+    .bottom-nav {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 99;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .nav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; min-height: 48px; padding: 6px 4px;
+      background: transparent; border: none; color: var(--muted);
+      font-size: 0.74rem; font-weight: 700; border-radius: 10px;
+    }
+    .nav-btn .n-ico { font-size: 1.15rem; line-height: 1; }
+    .nav-btn.active { background: var(--surface-2); color: var(--accent); }
+
+    .hidden { display: none !important; }
+    .desktop-only { display: inline-flex; }
+
+    /* MOBILE RESPONSIVE OVERRIDES */
+    @media (max-width: 880px) {
+      body { padding: 10px 10px 84px 10px; }
+      .desktop-only { display: none !important; }
+      .grid-main { grid-template-columns: 1fr; gap: 0; }
+      .bottom-nav { display: grid; }
+      .form-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+      .col-span-3 { grid-column: span 2; }
+      .paste-row { flex-direction: column; }
+      .mobile-hidden { display: none !important; }
+      .decision-status { font-size: 1.2rem; }
+      .score-num { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>BSJP Copilot</h1>
+        <p>Stockbit + Gemini AI • Mobile Ready</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnToggleInput" class="sm desktop-only">Sembunyikan Input</button>
+        <button id="btnTheme" class="sm">Terang</button>
+      </div>
+    </header>
+
+    <div class="grid-main" id="mainGrid">
+      <!-- PANEL INPUT (Tab 1 di HP) -->
+      <section id="inputPanel" data-tab="input">
+        <div class="card">
+          <div class="card-title">
+            <span>1. Upload Screenshot Stockbit</span>
+            <span class="badge badge-wait">Maks 4</span>
+          </div>
+          <div class="upload-zone" id="uploadZone">
+            <div class="icon">📸</div>
+            <strong>Ketuk untuk pilih 1–4 screenshot</strong>
+            <p>Chart/Header, Orderbook, Trade Flow, Broker Summary / Foreign</p>
+            <input type="file" id="fileInput" accept="image/*" multiple class="hidden" />
+          </div>
+          <div class="preview-grid" id="previewGrid"></div>
+          <button class="primary" id="btnParseAI" style="width:100%;" disabled>Baca Gambar dengan Gemini AI</button>
+          <div class="status-msg" id="aiStatus">Belum ada gambar dipilih.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>2. Quick-Paste 1 Baris (Cadangan)</span>
+          </div>
+          <div class="paste-row">
+            <input type="text" id="quickPaste" placeholder="TICKER: FUTR | HARGA: 138 | AVG: 137 | VAL: 3.76B" />
+            <button id="btnApplyPaste" style="white-space:nowrap;">Terapkan</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>3. Parameter Saham</span>
+            <button id="btnResetForm" class="danger sm">Reset</button>
+          </div>
+          <div class="form-grid">
+            <div><label>Ticker</label><input id="f_ticker" placeholder="FUTR" autocapitalize="characters" /></div>
+            <div><label>Jam (WIB)</label><input id="f_jam" placeholder="15:45" /></div>
+            <div><label>Tgl Data Utama</label><input id="f_date" placeholder="30 Des 26" /></div>
+            <div><label>Tgl Broker</label><input id="f_broker_date" placeholder="30 Des 26" /></div>
+
+            <div><label>Harga Terakhir</label><input id="f_price" type="number" inputmode="decimal" /></div>
+            <div><label>Prev Close</label><input id="f_prev" type="number" inputmode="decimal" /></div>
+            <div><label>Avg Intraday</label><input id="f_avg" type="number" inputmode="decimal" /></div>
+            <div><label>VAL (Miliar Rp)</label><input id="f_val" type="number" step="0.01" inputmode="decimal" /></div>
+
+            <div><label>MA5</label><input id="f_ma5" type="number" inputmode="decimal" /></div>
+            <div><label>MA10</label><input id="f_ma10" type="number" inputmode="decimal" /></div>
+            <div><label>MA20</label><input id="f_ma20" type="number" inputmode="decimal" /></div>
+            <div><label>Foreign Net (B)</label><input id="f_foreign" type="number" step="0.01" placeholder="+1.25 / -0.5" /></div>
+
+            <div><label>ARA</label><input id="f_ara" type="number" inputmode="numeric" /></div>
+            <div><label>ARB</label><input id="f_arb" type="number" inputmode="numeric" /></div>
+            <div><label>Total Bid Lot</label><input id="f_bid" type="number" inputmode="numeric" /></div>
+            <div><label>Total Ask Lot</label><input id="f_ask" type="number" inputmode="numeric" /></div>
+
+            <div class="col-span-2">
+              <label>Bias Trade Flow</label>
+              <select id="f_flow">
+                <option value="">— Pilih —</option>
+                <option value="ACC">Net Acc (Akumulasi Big Money)</option>
+                <option value="NEUTRAL">Netral / Campuran</option>
+                <option value="DIST">Net Dist (Distribusi Big Money)</option>
+              </select>
+            </div>
+            <div class="col-span-2"><label>Top Buyers (kode &amp; avg)</label><input id="f_buyers" placeholder="AK(147), XL(148)" /></div>
+            <div class="col-span-2"><label>Top Sellers (kode &amp; avg)</label><input id="f_sellers" placeholder="MG, BQ" /></div>
+            <div class="col-span-2"><label>Catatan AI / Manual</label><input id="f_notes" placeholder="Catatan tanggal / bid-offer" /></div>
+
+            <div><label>Modal Kas (Rp)</label><input id="f_capital" type="number" inputmode="numeric" value="4000000" /></div>
+            <div><label>Fee Beli (%)</label><input id="f_fee_buy" type="number" step="0.01" inputmode="decimal" value="0.15" /></div>
+          </div>
+
+          <label class="verify-row" for="chkVerify">
+            <input type="checkbox" id="chkVerify" />
+            <span>Saya sudah cek minimal <strong>harga, VAL, foreign net, &amp; tanggal data</strong> sudah benar.</span>
+          </label>
+          <button class="primary" id="btnAnalyze" style="width:100%;">Jalankan Analisa Veto &amp; Sizing</button>
+        </div>
+      </section>
+
+      <!-- PANEL KEPUTUSAN & JURNAL (Tab 2 & 3 di HP) -->
+      <section id="outputColumn">
+        <div class="card" id="resultCard" data-tab="result">
+          <div class="card-title">
+            <span>Hasil Keputusan BSJP</span>
+            <span id="resTicker" class="badge badge-wait">—</span>
+          </div>
+
+          <div class="decision-banner wait" id="decisionBanner">
+            <div>
+              <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">STATUS KEPUTUSAN</div>
+              <div class="decision-status" id="resStatus">MENUNGGU DATA</div>
+            </div>
+            <div class="score-box">
+              <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">SKOR</div>
+              <div class="score-num" id="resScore">— / 10</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="k-label">Lot Maksimal</div>
+              <div class="k-val" id="resLot">0 lot</div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">Nilai + Fee Beli</div>
+              <div class="k-val" id="resValue">Rp 0</div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">Stop Loss (-3%)</div>
+              <div class="k-val" id="resSL">—</div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">Target Pagi (+3% s.d. +5%)</div>
+              <div class="k-val" id="resTP">—</div>
+            </div>
+          </div>
+
+          <div style="font-size:0.84rem; font-weight:700; margin-bottom:4px;">Pemeriksaan Gerbang Veto</div>
+          <ul class="veto-list" id="vetoList">
+            <li class="veto-item">Upload screenshot Stockbit atau isi parameter lalu ketuk <strong>Jalankan Analisa</strong>.</li>
+          </ul>
+
+          <div style="display:flex; gap:8px; margin-top:14px;">
+            <button id="btnSaveJournal" class="primary" style="flex:1;">Simpan ke Jurnal</button>
+            <button id="btnExportCSV">CSV</button>
+          </div>
+        </div>
+
+        <div class="card" id="journalCard" data-tab="journal">
+          <div class="card-title">
+            <span>Jurnal BSJP</span>
+            <button id="btnClearJournal" class="danger sm">Hapus Semua</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Ticker</th>
+                  <th>Harga</th>
+                  <th>Skor</th>
+                  <th>Status</th>
+                  <th>Lot</th>
+                </tr>
+              </thead>
+              <tbody id="journalBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION (KHUSUS HP) -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-btn active" data-target="input">
+      <span class="n-ico">📥</span>
+      <span>Input</span>
+    </button>
+    <button class="nav-btn" data-target="result">
+      <span class="n-ico">📊</span>
+      <span>Hasil</span>
+    </button>
+    <button class="nav-btn" data-target="journal">
+      <span class="n-ico">📓</span>
+      <span>Jurnal</span>
+    </button>
+  </nav>
+
+  <script>
+    let selectedImages = [];
+    let lastResult = null;
+    const JOURNAL_KEY = 'bsjp_copilot_journal_v1';
+
+    const $ = id => document.getElementById(id);
+    const fmtRp = n => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
+
+    // Mobile Tab Switcher
+    function isMobile() { return window.innerWidth <= 880; }
+    function switchTab(tab) {
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.target === tab);
+      });
+      if (!isMobile()) {
+        $('inputPanel').classList.remove('mobile-hidden');
+        $('resultCard').classList.remove('mobile-hidden');
+        $('journalCard').classList.remove('mobile-hidden');
+        return;
+      }
+      $('inputPanel').classList.toggle('mobile-hidden', tab !== 'input');
+      $('resultCard').classList.toggle('mobile-hidden', tab !== 'result');
+      $('journalCard').classList.toggle('mobile-hidden', tab !== 'journal');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.target));
+    });
+    window.addEventListener('resize', () => {
+      if (!isMobile()) switchTab('input');
+    });
+    switchTab('input');
+
+    // Theme Toggle
+    $('btnTheme').addEventListener('click', () => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      $('btnTheme').textContent = isDark ? 'Gelap' : 'Terang';
+    });
+
+    // Desktop Toggle Input Panel
+    $('btnToggleInput').addEventListener('click', () => {
+      const p = $('inputPanel');
+      const hidden = p.classList.toggle('hidden');
+      $('mainGrid').style.gridTemplateColumns = hidden ? '1fr' : '';
+      $('btnToggleInput').textContent = hidden ? 'Tampilkan Input' : 'Sembunyikan Input';
+    });
+
+    // Upload Zone
+    $('uploadZone').addEventListener('click', () => $('fileInput').click());
+    $('fileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 4);
+      selectedImages = [];
+      for (const file of files) {
+        const dataUrl = await new Promise(resolve => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(file);
+        });
+        selectedImages.push({ mimeType: file.type || 'image/jpeg', data: dataUrl });
+      }
+      renderPreviews();
+    });
+
+    function renderPreviews() {
+      const grid = $('previewGrid');
+      grid.innerHTML = '';
+      selectedImages.forEach((img, idx) => {
+        const div = document.createElement('div');
+        div.className = 'preview-item';
+        div.innerHTML = `<img src="${img.data}" alt="ss-${idx}" /><button type="button" data-idx="${idx}">×</button>`;
+        div.querySelector('button').addEventListener('click', () => {
+          selectedImages.splice(idx, 1);
+          renderPreviews();
+        });
+        grid.appendChild(div);
+      });
+      $('btnParseAI').disabled = selectedImages.length === 0;
+      $('aiStatus').textContent = selectedImages.length
+        ? `${selectedImages.length} gambar siap dibaca Gemini AI.`
+        : 'Belum ada gambar dipilih.';
+      $('aiStatus').className = 'status-msg';
+    }
+
+    // Parse AI
+    $('btnParseAI').addEventListener('click', async () => {
+      const btn = $('btnParseAI');
+      const status = $('aiStatus');
+      btn.disabled = true;
+      btn.textContent = 'Sedang membaca gambar...';
+      status.textContent = 'Mengirim screenshot ke Gemini AI...';
+      status.className = 'status-msg';
+
+      try {
+        const resp = await fetch('/api/parse-stock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ images: selectedImages })
+        });
+        const json = await resp.json();
+        if (!resp.ok || !json.ok) throw new Error(json.error || 'Gagal memproses gambar.');
+        const d = json.data;
+        if (!d.is_stockbit) {
+          status.textContent = 'Bukan screenshot Stockbit: ' + (d.notes || '');
+          status.className = 'status-msg err';
+          return;
+        }
+        fillForm(d);
+        $('chkVerify').checked = false;
+        status.textContent = d.date_mismatch
+          ? '⚠️ Ada beda tanggal antar tab! Cek kembali sebelum centang verifikasi.'
+          : '✅ Berhasil dibaca! Cek angka lalu centang verifikasi di bawah.';
+        status.className = d.date_mismatch ? 'status-msg err' : 'status-msg ok';
+        runAnalysis(false);
+      } catch (err) {
+        status.textContent = 'Error: ' + err.message;
+        status.className = 'status-msg err';
+      } finally {
+        btn.disabled = selectedImages.length === 0;
+        btn.textContent = 'Baca Gambar dengan Gemini AI';
+      }
+    });
+
+    function fillForm(d) {
+      if (d.ticker) $('f_ticker').value = d.ticker.toUpperCase();
+      if (d.jam_wib) $('f_jam').value = d.jam_wib;
+      if (d.data_date) $('f_date').value = d.data_date;
+      if (d.broker_date) $('f_broker_date').value = d.broker_date;
+      if (d.last_price != null) $('f_price').value = d.last_price;
+      if (d.prev_close != null) $('f_prev').value = d.prev_close;
+      if (d.avg_price != null) $('f_avg').value = d.avg_price;
+      if (d.ma5 != null) $('f_ma5').value = d.ma5;
+      if (d.ma10 != null) $('f_ma10').value = d.ma10;
+      if (d.ma20 != null) $('f_ma20').value = d.ma20;
+      if (d.ara != null) $('f_ara').value = d.ara;
+      if (d.arb != null) $('f_arb').value = d.arb;
+      if (d.val_billion != null) $('f_val').value = d.val_billion;
+      if (d.foreign_net_billion != null) $('f_foreign').value = d.foreign_net_billion;
+      if (d.total_bid_lot != null) $('f_bid').value = d.total_bid_lot;
+      if (d.total_ask_lot != null) $('f_ask').value = d.total_ask_lot;
+      if (d.top_buyers) $('f_buyers').value = d.top_buyers;
+      if (d.top_sellers) $('f_sellers').value = d.top_sellers;
+      if (d.notes) $('f_notes').value = d.notes;
+      if (d.trade_flow_bias) {
+        const b = d.trade_flow_bias.toUpperCase();
+        if (b.includes('ACC')) $('f_flow').value = 'ACC';
+        else if (b.includes('DIST')) $('f_flow').value = 'DIST';
+        else $('f_flow').value = 'NEUTRAL';
+      }
+    }
+
+    // Quick-Paste
+    $('btnApplyPaste').addEventListener('click', () => {
+      const text = $('quickPaste').value.trim();
+      if (!text) return;
+      const getVal = key => {
+        const m = text.match(new RegExp(key + '\\s*:\\s*([^|]+)', 'i'));
+        return m ? m[1].trim() : '';
+      };
+      const ticker = getVal('TICKER'); if (ticker) $('f_ticker').value = ticker.toUpperCase();
+      const jam = getVal('JAM'); if (jam) $('f_jam').value = jam;
+      const harga = parseFloat(getVal('HARGA')); if (!isNaN(harga)) $('f_price').value = harga;
+      const avg = parseFloat(getVal('AVG')); if (!isNaN(avg)) $('f_avg').value = avg;
+      const ma = getVal('MA5/10/20');
+      if (ma) {
+        const parts = ma.split('/').map(Number);
+        if (!isNaN(parts[0])) $('f_ma5').value = parts[0];
+        if (!isNaN(parts[1])) $('f_ma10').value = parts[1];
+        if (!isNaN(parts[2])) $('f_ma20').value = parts[2];
+      }
+      const val = getVal('VAL'); if (val) $('f_val').value = parseFloat(val.replace(/[^\d.-]/g, ''));
+      const fgn = getVal('FOREIGN'); if (fgn) $('f_foreign').value = parseFloat(fgn.replace(/[^\d.-]/g, ''));
+      const tb = getVal('TOP_BUY'); if (tb) $('f_buyers').value = tb;
+      const ts = getVal('TOP_SELL'); if (ts) $('f_sellers').value = ts;
+      const note = getVal('NOTE'); if (note) $('f_notes').value = note;
+      runAnalysis(true);
+    });
+
+    // Reset
+    $('btnResetForm').addEventListener('click', () => {
+      document.querySelectorAll('#inputPanel input').forEach(el => {
+        if (el.id === 'f_capital') el.value = 4000000;
+        else if (el.id === 'f_fee_buy') el.value = 0.15;
+        else if (el.type === 'checkbox') el.checked = false;
+        else if (el.type !== 'file') el.value = '';
+      });
+      $('f_flow').value = '';
+      selectedImages = [];
+      renderPreviews();
+    });
+
+    // Analyze
+    $('btnAnalyze').addEventListener('click', () => runAnalysis(true));
+    function runAnalysis(autoSwitchToResult) {
+      const ticker = ($('f_ticker').value || '').trim().toUpperCase();
+      const price = parseFloat($('f_price').value);
+      const prev = parseFloat($('f_prev').value);
+      const avg = parseFloat($('f_avg').value);
+      const ma5 = parseFloat($('f_ma5').value);
+      const ma20 = parseFloat($('f_ma20').value);
+      const arb = parseFloat($('f_arb').value);
+      const valB = parseFloat($('f_val').value);
+      const fgnB = parseFloat($('f_foreign').value);
+      const bid = parseFloat($('f_bid').value);
+      const ask = parseFloat($('f_ask').value);
+      const flow = $('f_flow').value;
+      const dMain = ($('f_date').value || '').trim().toLowerCase();
+      const dBroker = ($('f_broker_date').value || '').trim().toLowerCase();
+      const verified = $('chkVerify').checked;
+
+      const capital = parseFloat($('f_capital').value) || 4000000;
+      const feeBuy = (parseFloat($('f_fee_buy').value) || 0.15) / 100;
+
+      const checks = [];
+      let hardFail = false;
+      let warn = false;
+
+      if (!ticker || isNaN(price)) {
+        checks.push({ type: 'fail', text: 'Data wajib (Ticker / Harga) belum lengkap.' });
+        hardFail = true;
+      } else {
+        checks.push({ type: 'pass', text: `Ticker ${ticker} terdeteksi di harga ${price}.` });
+      }
+      if (dMain && dBroker && dMain !== dBroker) {
+        checks.push({ type: 'warn', text: `Selisih tanggal: Data utama (${dMain}) vs Broker (${dBroker}). Wajib cek ulang sebelum closing.` });
+        warn = true;
+      }
+      if (!isNaN(valB)) {
+        if (valB < 1.0) {
+          checks.push({ type: 'fail', text: `VETO Likuiditas: VAL tipis (${valB}B < 1B). Rawan nyangkut.` });
+          hardFail = true;
+        } else {
+          checks.push({ type: 'pass', text: `Likuiditas memadai (VAL ${valB}B).` });
+        }
+      }
+      if (!isNaN(arb) && !isNaN(price) && price > 0) {
+        const distArbPct = ((price - arb) / price) * 100;
+        if (distArbPct <= 3.0) {
+          checks.push({ type: 'fail', text: `VETO ARB Dekat: Harga ${price} hanya ${distArbPct.toFixed(1)}% di atas ARB (${arb}).` });
+          hardFail = true;
+        }
+      }
+      if (!isNaN(bid) && !isNaN(ask) && ask > 0 && bid / ask < 0.35) {
+        checks.push({ type: 'warn', text: `Tekanan Offer Berat: Total Bid (${bid}) jauh di bawah Offer (${ask}).` });
+        warn = true;
+      }
+      if (flow === 'DIST') {
+        checks.push({ type: 'fail', text: 'VETO Trade Flow: Big Money menunjukkan Net Distribution.' });
+        hardFail = true;
+      } else if (flow === 'ACC') {
+        checks.push({ type: 'pass', text: 'Trade Flow: Big Money menunjukkan Net Accumulation.' });
+      }
+      if (!verified) {
+        checks.push({ type: 'warn', text: 'Belum dicentang verifikasi manusia — status ditahan sampai diverifikasi.' });
+        warn = true;
+      }
+
+      let score = 5.0;
+      if (!isNaN(price) && !isNaN(avg)) score += price >= avg ? 1.2 : -1.2;
+      if (!isNaN(price) && !isNaN(prev)) score += price >= prev ? 0.8 : -1.0;
+      if (!isNaN(price) && !isNaN(ma5)) score += price >= ma5 ? 0.8 : -0.8;
+      if (!isNaN(price) && !isNaN(ma20)) score += price >= ma20 ? 0.7 : -0.7;
+      if (!isNaN(fgnB)) score += fgnB > 0 ? 1.0 : (fgnB < 0 ? -1.0 : 0);
+      if (flow === 'ACC') score += 1.0;
+      if (flow === 'DIST') score -= 1.5;
+      score = Math.max(0, Math.min(10, Math.round(score * 10) / 10));
+
+      let status = 'WAIT', bannerCls = 'wait', badgeCls = 'badge-wait';
+      if (hardFail || score < 4.5) { status = 'AVOID'; bannerCls = 'avoid'; badgeCls = 'badge-avoid'; }
+      else if (!warn && score >= 7.0) { status = 'BUY CANDIDATE'; bannerCls = 'buy'; badgeCls = 'badge-buy'; }
+
+      let maxLot = 0, totalValue = 0;
+      if (status === 'BUY CANDIDATE' && !isNaN(price) && price > 0) {
+        const costPerLot = price * 100 * (1 + feeBuy);
+        maxLot = Math.floor(capital / costPerLot);
+        totalValue = maxLot * costPerLot;
+      }
+
+      const sl = !isNaN(price) ? Math.floor(price * 0.97) : '—';
+      const tp1 = !isNaN(price) ? Math.ceil(price * 1.03) : '—';
+      const tp2 = !isNaN(price) ? Math.ceil(price * 1.05) : '—';
+
+      $('resTicker').textContent = ticker || '—';
+      $('resTicker').className = `badge ${badgeCls}`;
+      $('resStatus').textContent = status;
+      $('decisionBanner').className = `decision-banner ${bannerCls}`;
+      $('resScore').textContent = `${score} / 10`;
+      $('resLot').textContent = `${maxLot} lot`;
+      $('resValue').textContent = fmtRp(totalValue);
+      $('resSL').textContent = sl === '—' ? '—' : `${sl}`;
+      $('resTP').textContent = tp1 === '—' ? '—' : `${tp1} – ${tp2}`;
+
+      const ul = $('vetoList');
+      ul.innerHTML = '';
+      checks.forEach(c => {
+        const li = document.createElement('li');
+        li.className = `veto-item ${c.type}`;
+        li.textContent = c.text;
+        ul.appendChild(li);
+      });
+
+      lastResult = {
+        date: new Date().toLocaleDateString('id-ID'),
+        ticker: ticker || '-',
+        price: isNaN(price) ? 0 : price,
+        score, status, lot: maxLot
+      };
+
+      if (autoSwitchToResult && isMobile()) {
+        switchTab('result');
+      }
+    }
+
+    // Journal
+    function loadJournal() {
+      try { return JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]'); }
+      catch { return []; }
+    }
+    function renderJournal() {
+      const rows = loadJournal();
+      const tb = $('journalBody');
+      tb.innerHTML = rows.length ? '' : '<tr><td colspan="6" style="color:var(--muted); text-align:center;">Belum ada catatan jurnal.</td></tr>';
+      rows.slice().reverse().forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r.date}</td><td><strong>${r.ticker}</strong></td><td>${r.price}</td><td>${r.score}</td><td>${r.status}</td><td>${r.lot}</td>`;
+        tb.appendChild(tr);
+      });
+    }
+    $('btnSaveJournal').addEventListener('click', () => {
+      if (!lastResult || lastResult.ticker === '-') return alert('Jalankan analisa dulu sebelum menyimpan.');
+      const rows = loadJournal();
+      rows.push(lastResult);
+      localStorage.setItem(JOURNAL_KEY, JSON.stringify(rows));
+      renderJournal();
+      if (isMobile()) switchTab('journal');
+    });
+    $('btnClearJournal').addEventListener('click', () => {
+      if (confirm('Hapus semua riwayat jurnal BSJP di browser ini?')) {
+        localStorage.removeItem(JOURNAL_KEY);
+        renderJournal();
+      }
+    });
+    $('btnExportCSV').addEventListener('click', () => {
+      const rows = loadJournal();
+      if (!rows.length) return alert('Jurnal masih kosong.');
+      const header = 'Tanggal,Ticker,Harga,Skor,Status,Lot\n';
+      const body = rows.map(r => `${r.date},${r.ticker},${r.price},${r.score},${r.status},${r.lot}`).join('\n');
+      const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'jurnal-bsjp.csv';
+      a.click();
+    });
+
+    renderJournal();
+  </script>
+</body>
+</html>
