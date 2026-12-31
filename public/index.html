@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#131716" />
-  <title>BSJP Copilot — Risk Desk Manual &amp; PDF</title>
+  <title>BSJP Copilot — Risk Desk Manual &amp; Panduan Interaktif</title>
   <style>
     :root {
       --bg: #131716;
@@ -49,7 +49,7 @@
       line-height: 1.5;
       padding: 12px 12px 86px 12px;
     }
-    .container { max-width: 1220px; margin: 0 auto; }
+    .container { max-width: 1240px; margin: 0 auto; }
 
     header {
       display: flex; align-items: center; justify-content: space-between;
@@ -72,7 +72,7 @@
     button.danger { color: var(--red); border-color: rgba(248, 113, 113, 0.4); }
     button.sm { min-height: 36px; padding: 6px 10px; font-size: 0.78rem; }
 
-    .grid-main { display: grid; grid-template-columns: 1.14fr 0.86fr; gap: 16px; align-items: start; }
+    .grid-main { display: grid; grid-template-columns: 1.16fr 0.84fr; gap: 16px; align-items: start; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
@@ -91,7 +91,7 @@
     .section-tag {
       font-size: 0.76rem; font-weight: 800; color: var(--accent);
       text-transform: uppercase; letter-spacing: 0.04em;
-      margin: 12px 0 6px; padding-top: 8px; border-top: 1px dashed var(--border);
+      margin: 14px 0 8px; padding-top: 10px; border-top: 1px dashed var(--border);
     }
 
     .badge {
@@ -103,15 +103,28 @@
     .badge-avoid { background: var(--red-bg); color: var(--red); }
 
     .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .field-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 10px; display: flex; flex-direction: column;
+    }
     label { display: block; font-size: 0.77rem; font-weight: 700; margin-bottom: 2px; }
-    .hint { display: block; font-size: 0.69rem; color: var(--muted); margin-bottom: 4px; }
+    .hint { display: block; font-size: 0.69rem; color: var(--muted); margin-bottom: 5px; }
     .fmt-tag { display: inline-block; font-size: 0.67rem; color: var(--accent); font-weight: 700; margin-left: 4px; }
     input, select {
-      width: 100%; background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px 11px; font-size: 15px; font-family: inherit; min-height: 42px;
+      width: 100%; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px;
+      padding: 8px 10px; font-size: 14.5px; font-family: inherit; min-height: 40px;
     }
     input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+    .choice-explain {
+      margin-top: 6px; padding: 7px 9px; border-radius: 8px;
+      font-size: 0.72rem; line-height: 1.4; border-left: 3px solid var(--accent);
+      background: var(--surface); color: var(--text);
+    }
+    .choice-explain.good { border-left-color: var(--green); }
+    .choice-explain.warn { border-left-color: var(--amber); }
+    .choice-explain.bad { border-left-color: var(--red); }
 
     .error-banner {
       display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
@@ -225,7 +238,7 @@
     <header>
       <div class="brand">
         <h1>BSJP Copilot • Risk Desk Manual</h1>
-        <p>Gerbang Makro, Emiten &amp; Berita + Risk Budget • Cache lokal • Ekspor PDF</p>
+        <p>Penjelasan dropdown interaktif + indikator lanjutan • Cache lokal • Ekspor PDF</p>
       </div>
       <div class="header-actions">
         <span id="cachePill" class="cache-pill">Cache Lokal: 0 saham</span>
@@ -250,177 +263,208 @@
 
         <div class="card">
           <div class="card-title">
-            <span>Form Input Manual (Stockbit + Konteks Pasar)</span>
+            <span>Form Input Manual (Stockbit + Indikator Lengkap)</span>
             <button id="btnReset" class="danger sm" type="button">Reset</button>
           </div>
 
           <div class="help-box">
-            <strong>Cara Kerja Gerbang (Gate) Ala Risk Desk:</strong>
+            <strong>Panduan Cepat Pengisian Angka:</strong>
             <ul>
-              <li><strong>Gerbang 1–3 (Wajib):</strong> Jika <em>Status Emiten</em> merah (FCA/suspensi), <em>Berita</em> sangat buruk, atau <em>IHSG/Makro</em> sedang panik, keputusan otomatis ditahan/hindari meski skor teknikal bagus.</li>
-              <li><strong>Risk Budget:</strong> Ukuran lot dihitung dari batas rugi maksimal per transaksi (mis. 1,5% dari modal), bukan asal habiskan kas.</li>
-              <li><strong>Format angka:</strong> Koma/titik (`7,93` / `7.93`) dan satuan `B`/`M`/`K` diterima otomatis.</li>
+              <li><strong>Koma / Titik:</strong> <code>7,93</code> dan <code>7.93</code> sama-sama valid.</li>
+              <li><strong>Satuan B / M:</strong> Isi <code>7.93B</code>, <code>68.39M</code>, atau <code>-1.2B</code>.</li>
+              <li><strong>Dropdown:</strong> Setiap pilihan langsung memunculkan arti &amp; dampaknya di bawah kotak.</li>
             </ul>
           </div>
 
           <div class="section-tag">1. Identitas &amp; Data Stockbit</div>
           <div class="form-grid">
-            <div>
+            <div class="field-card">
               <label for="f_ticker">Ticker <span class="fmt-tag">HURUF</span></label>
-              <span class="hint">Kode saham BEI</span>
+              <span class="hint">Kode saham BEI (mis. BBCA)</span>
               <input id="f_ticker" type="text" placeholder="Contoh: BBCA" autocapitalize="characters" />
             </div>
-            <div>
+            <div class="field-card">
               <label for="f_date">Tanggal Data <span class="fmt-tag">TEKS</span></label>
-              <span class="hint">Tanggal transaksi</span>
+              <span class="hint">Tanggal di Broker Summary</span>
               <input id="f_date" type="text" placeholder="Contoh: 31 Des 26" />
             </div>
-            <div>
+            <div class="field-card">
               <label for="f_jam">Jam Pantau <span class="fmt-tag">WIB</span></label>
               <span class="hint">Idealnya 15:30–15:50</span>
               <input id="f_jam" type="text" placeholder="Contoh: 15:45" />
             </div>
 
-            <div>
+            <div class="field-card">
               <label for="f_price">Harga Terakhir <span class="fmt-tag">RP</span></label>
-              <span class="hint">Harga terkini/tutup</span>
+              <span class="hint">Harga terkini/tutup di header</span>
               <input id="f_price" type="text" inputmode="decimal" placeholder="Contoh: 165" />
             </div>
-            <div>
+            <div class="field-card">
               <label for="f_prev">Prev Close <span class="fmt-tag">RP</span></label>
-              <span class="hint">Orderbook → Prev</span>
+              <span class="hint">Penutupan hari sebelumnya</span>
               <input id="f_prev" type="text" inputmode="decimal" placeholder="Contoh: 171" />
             </div>
-            <div>
+            <div class="field-card">
               <label for="f_avg">Avg Intraday <span class="fmt-tag">RP</span></label>
-              <span class="hint">Orderbook → Avg</span>
+              <span class="hint">Rata-rata harga transaksi hari ini</span>
               <input id="f_avg" type="text" inputmode="decimal" placeholder="Contoh: 165" />
             </div>
 
-            <div>
+            <div class="field-card">
               <label for="f_val">VAL <span class="fmt-tag">B / M</span></label>
-              <span class="hint">Mis. 7.93B / 850M</span>
+              <span class="hint">Total nilai transaksi (mis. 7.93B)</span>
               <input id="f_val" type="text" inputmode="decimal" placeholder="Contoh: 7.93B" />
             </div>
-            <div>
+            <div class="field-card">
               <label for="f_foreign">Foreign Net <span class="fmt-tag">+/- B/M</span></label>
-              <span class="hint">Mis. 68.39M / -1.2B</span>
+              <span class="hint">Aliran dana asing (+ beli / - jual)</span>
               <input id="f_foreign" type="text" inputmode="decimal" placeholder="Contoh: 68.39M" />
             </div>
-            <div>
+            <div class="field-card">
               <label for="f_arb">ARB <span class="fmt-tag">RP</span></label>
-              <span class="hint">Batas turun hari ini</span>
+              <span class="hint">Batas turun maksimal hari ini</span>
               <input id="f_arb" type="text" inputmode="numeric" placeholder="Contoh: 154" />
             </div>
 
-            <div>
+            <div class="field-card">
               <label for="f_ma5">MA5 <span class="fmt-tag">RP</span></label>
-              <span class="hint">Chart → MA(5)</span>
+              <span class="hint">Rata-rata harga 5 hari</span>
               <input id="f_ma5" type="text" inputmode="decimal" placeholder="Contoh: 165" />
             </div>
-            <div>
+            <div class="field-card">
               <label for="f_ma10">MA10 <span class="fmt-tag">RP</span></label>
-              <span class="hint">Chart → MA(10)</span>
+              <span class="hint">Rata-rata harga 10 hari</span>
               <input id="f_ma10" type="text" inputmode="decimal" placeholder="Contoh: 165" />
             </div>
-            <div>
+            <div class="field-card">
               <label for="f_ma20">MA20 <span class="fmt-tag">RP</span></label>
-              <span class="hint">Chart → MA(20)</span>
+              <span class="hint">Rata-rata harga 20 hari</span>
               <input id="f_ma20" type="text" inputmode="decimal" placeholder="Contoh: 164" />
             </div>
 
-            <div>
+            <div class="field-card">
               <label for="f_bid">Total Bid <span class="fmt-tag">LOT</span></label>
-              <span class="hint">Antrean beli</span>
+              <span class="hint">Total antrean beli di orderbook</span>
               <input id="f_bid" type="text" inputmode="numeric" placeholder="Contoh: 127717" />
             </div>
-            <div>
+            <div class="field-card">
               <label for="f_ask">Total Ask <span class="fmt-tag">LOT</span></label>
-              <span class="hint">Antrean jual</span>
+              <span class="hint">Total antrean jual di orderbook</span>
               <input id="f_ask" type="text" inputmode="numeric" placeholder="Contoh: 267125" />
             </div>
-            <div>
-              <label for="f_flow">Arah Broker Summary</label>
-              <span class="hint">Big Acc / Netral / Big Dist</span>
-              <select id="f_flow">
-                <option value="">— Pilih —</option>
-                <option value="ACC">Akumulasi (Big Acc)</option>
-                <option value="NEUTRAL">Netral / Campuran</option>
-                <option value="DIST">Distribusi (Big Dist)</option>
-              </select>
+            <div class="field-card">
+              <label for="f_resGap">Jarak ke Resistance <span class="fmt-tag">%</span></label>
+              <span class="hint">Sisa ruang naik ke atap terdekat</span>
+              <input id="f_resGap" type="text" inputmode="decimal" placeholder="Contoh: 4.5" />
             </div>
 
-            <div>
+            <div class="field-card">
               <label for="f_buyers">Top Buyer &amp; Avg</label>
               <span class="hint">Broker Summary → BY</span>
               <input id="f_buyers" type="text" placeholder="Contoh: YP(163), XL(166)" />
             </div>
-            <div>
+            <div class="field-card">
               <label for="f_sellers">Top Seller &amp; Avg</label>
               <span class="hint">Broker Summary → SL</span>
               <input id="f_sellers" type="text" placeholder="Contoh: SQ(167), XC(163)" />
             </div>
-            <div>
+            <div class="field-card">
+              <label for="f_spread">Spread Bid-Offer <span class="fmt-tag">TICK</span></label>
+              <span class="hint">Selisih antrean terbaik (1–2 tick ideal)</span>
+              <input id="f_spread" type="text" inputmode="numeric" placeholder="Contoh: 1" />
+            </div>
+          </div>
+
+          <div class="section-tag">2. Pilihan Kondisi (Dengan Penjelasan Otomatis)</div>
+          <div class="form-grid">
+            <div class="field-card">
+              <label for="f_flow">Arah Broker Summary</label>
+              <span class="hint">Bar Big Acc / Big Dist di Stockbit</span>
+              <select id="f_flow">
+                <option value="">— Pilih —</option>
+                <option value="ACC">Akumulasi (Big Acc / Hijau)</option>
+                <option value="NEUTRAL">Netral / Campuran</option>
+                <option value="DIST">Distribusi (Big Dist / Merah)</option>
+              </select>
+              <div id="exp_flow" class="choice-explain">Pilih arah broker untuk melihat artinya.</div>
+            </div>
+
+            <div class="field-card">
               <label for="f_candle">Kondisi Candle Sore</label>
-              <span class="hint">Chart 1D menjelang tutup</span>
+              <span class="hint">Posisi tutup chart 1D sore ini</span>
               <select id="f_candle">
                 <option value="UNKNOWN">— Pilih —</option>
                 <option value="STRONG">Hijau / Pantul Support</option>
                 <option value="WEAK">Merah / Tekan Support</option>
                 <option value="SIDEWAYS">Sideways / Ragu-ragu</option>
               </select>
+              <div id="exp_candle" class="choice-explain">Pilih kondisi candle untuk melihat artinya.</div>
             </div>
-          </div>
 
-          <div class="section-tag">2. Gerbang Konteks (Makro, Berita &amp; Latar Belakang)</div>
-          <div class="form-grid">
-            <div>
+            <div class="field-card">
               <label for="f_ihsg">Kondisi IHSG &amp; Global</label>
-              <span class="hint">Arah indeks sore ini</span>
+              <span class="hint">Cuaca indeks &amp; pasar luar negeri</span>
               <select id="f_ihsg">
                 <option value="NEUTRAL">Netral / Konsolidasi</option>
                 <option value="BULL">Hijau / Risk-On (Mendukung)</option>
                 <option value="BEAR">Merah Dalam / Risk-Off</option>
               </select>
+              <div id="exp_ihsg" class="choice-explain">Pilih kondisi IHSG untuk melihat artinya.</div>
             </div>
-            <div>
+
+            <div class="field-card">
               <label for="f_news">Katalis &amp; Berita Terbaru</label>
-              <span class="hint">Cek pengumuman BEI / media</span>
+              <span class="hint">Pengumuman BEI, RUPS, atau berita</span>
               <select id="f_news">
                 <option value="NONE">Tidak Ada Berita Khusus</option>
                 <option value="POS">Katalis Positif Terverifikasi</option>
                 <option value="NEG">Berita Buruk / Gugatan / Gagal Bayar</option>
               </select>
+              <div id="exp_news" class="choice-explain">Pilih berita untuk melihat artinya.</div>
             </div>
-            <div>
+
+            <div class="field-card">
               <label for="f_status">Latar Belakang / Status Saham</label>
-              <span class="hint">Papan &amp; profil emiten</span>
+              <span class="hint">Papan bursa &amp; profil emiten</span>
               <select id="f_status">
                 <option value="NORMAL">Normal / Fundamental Cukup</option>
                 <option value="SPEC">Spekulatif / Free Float Kecil</option>
                 <option value="FCA">FCA / UMA / Suspensi (Veto)</option>
               </select>
+              <div id="exp_status" class="choice-explain">Pilih status saham untuk melihat artinya.</div>
+            </div>
+
+            <div class="field-card">
+              <label for="f_valStatus">Valuasi &amp; Kesehatan Bisnis</label>
+              <span class="hint">PER/PBV &amp; arus kas (untuk tahu wajar/mahal)</span>
+              <select id="f_valStatus">
+                <option value="UNKNOWN">Belum Dicek</option>
+                <option value="CHEAP">Murah / Wajar + Kas Sehat</option>
+                <option value="EXPENSIVE">Mahal / Ekspektasi Tinggi</option>
+                <option value="WEAK_FUND">Rugi / Utang Berat (Rawan)</option>
+              </select>
+              <div id="exp_valStatus" class="choice-explain">Pilih valuasi untuk melihat artinya.</div>
             </div>
           </div>
 
           <div class="section-tag">3. Manajemen Risiko (Risk Budget)</div>
           <div class="form-grid">
-            <div>
+            <div class="field-card">
               <label for="f_capital">Modal Kas <span class="fmt-tag">RP</span></label>
-              <span class="hint">Total dana BSJP</span>
+              <span class="hint">Dana siap pakai BSJP</span>
               <input id="f_capital" type="text" inputmode="numeric" value="4000000" />
             </div>
-            <div>
+            <div class="field-card">
               <label for="f_riskPct">Max Risk / Trade <span class="fmt-tag">%</span></label>
               <span class="hint">Batas rugi akun (mis. 1.5)</span>
               <input id="f_riskPct" type="text" inputmode="decimal" value="1.5" />
             </div>
-            <div>
+            <div class="field-card">
               <label for="f_fee">Fee Beli <span class="fmt-tag">%</span></label>
               <span class="hint">Fee sekuritas (mis. 0.15)</span>
               <input id="f_fee" type="text" inputmode="decimal" value="0.15" />
             </div>
-            <div style="grid-column: span 3;">
+            <div class="field-card" style="grid-column: span 3;">
               <label for="f_notes">Catatan Riset Manual</label>
               <span class="hint">Ringkas berita, jadwal libur bursa, atau alasan masuk</span>
               <input id="f_notes" type="text" placeholder="Opsional" />
@@ -438,7 +482,7 @@
       <section id="outputColumn">
         <div class="card" id="resultCard">
           <div class="card-title">
-            <span>Hasil Analisa &amp; Rencana Eksekusi</span>
+            <span>Hasil Analisa &amp; Saran Eksekusi</span>
             <span id="resTicker" class="badge badge-wait">—</span>
           </div>
 
@@ -519,11 +563,70 @@
 
   <script>
     (function () {
-      const CACHE_KEY = 'bsjp_riskdesk_cache_v1';
+      const CACHE_KEY = 'bsjp_riskdesk_v2_cache';
       let lastAnalysis = null;
+
+      const CHOICE_GUIDE = {
+        flow: {
+          '': { cls: '', txt: 'Pilih arah broker untuk melihat artinya.' },
+          'ACC': { cls: 'good', txt: 'Akumulasi: Bandar/institusi menyerap barang. Mendukung BSJP asal harga tidak pucuk.' },
+          'NEUTRAL': { cls: 'warn', txt: 'Netral: Pembeli & penjual tarik-menarik; jejak kaki besar belum tegas.' },
+          'DIST': { cls: 'bad', txt: 'Distribusi: Pihak besar melepas barang ke ritel. Rawan pembukaan lemah besok.' }
+        },
+        candle: {
+          'UNKNOWN': { cls: '', txt: 'Pilih kondisi candle untuk melihat artinya.' },
+          'STRONG': { cls: 'good', txt: 'Hijau / Pantul: Pembeli menjaga harga di area bawah/support.' },
+          'WEAK': { cls: 'bad', txt: 'Merah / Tekan Support: Tekanan jual menutup dekat batas bawah; rawan jebol.' },
+          'SIDEWAYS': { cls: 'warn', txt: 'Sideways: Gerak sempit; perlu cek likuiditas & antrean sore.' }
+        },
+        ihsg: {
+          'BULL': { cls: 'good', txt: 'Risk-On: Cuaca indeks mendukung kelanjutan gerak pagi.' },
+          'NEUTRAL': { cls: 'warn', txt: 'Konsolidasi: Pilih saham yang likuiditas & katalisnya paling kuat.' },
+          'BEAR': { cls: 'bad', txt: 'Risk-Off: Pasar tertekan; risiko gap turun serentak besok pagi naik.' }
+        },
+        news: {
+          'NONE': { cls: '', txt: 'Tanpa berita khusus: Gerak mengandalkan aliran dana & orderbook.' },
+          'POS': { cls: 'good', txt: 'Katalis Positif: Ada sentimen resmi; tetap waspada sell on news.' },
+          'NEG': { cls: 'bad', txt: 'Berita Buruk: Risiko headline memicu gap turun di luar SL normal.' }
+        },
+        status: {
+          'NORMAL': { cls: 'good', txt: 'Normal: Aturan perdagangan & likuiditas relatif standar.' },
+          'SPEC': { cls: 'warn', txt: 'Spekulatif: Mudah digerakkan cepat, tapi turunnya juga bisa tajam.' },
+          'FCA': { cls: 'bad', txt: 'FCA / UMA / Suspensi: Veto otomatis—aturan & likuiditas rawan menjebak.' }
+        },
+        valStatus: {
+          'UNKNOWN': { cls: '', txt: 'Belum dicek: Tidak memengaruhi skor BSJP, tapi cek sebelum swing/invest.' },
+          'CHEAP': { cls: 'good', txt: 'Murah/Wajar + Kas Sehat: Lebih aman jika posisi BSJP terpaksa di-hold.' },
+          'EXPENSIVE': { cls: 'warn', txt: 'Mahal: Ekspektasi tinggi; rawan koreksi tajam bila sentimen berubah.' },
+          'WEAK_FUND': { cls: 'bad', txt: 'Rugi / Utang Berat: Kurang cocok di-hold lama; utamakan disiplin cut loss.' }
+        }
+      };
 
       const $ = (id) => document.getElementById(id);
       const fmtRp = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
+
+      function syncChoiceGuides() {
+        const map = [
+          ['f_flow', 'exp_flow', 'flow'],
+          ['f_candle', 'exp_candle', 'candle'],
+          ['f_ihsg', 'exp_ihsg', 'ihsg'],
+          ['f_news', 'exp_news', 'news'],
+          ['f_status', 'exp_status', 'status'],
+          ['f_valStatus', 'exp_valStatus', 'valStatus']
+        ];
+        map.forEach(([selId, expId, key]) => {
+          const val = $(selId).value;
+          const info = CHOICE_GUIDE[key][val] || { cls: '', txt: '' };
+          const box = $(expId);
+          box.className = 'choice-explain ' + info.cls;
+          box.textContent = info.txt;
+        });
+      }
+
+      ['f_flow', 'f_candle', 'f_ihsg', 'f_news', 'f_status', 'f_valStatus'].forEach((id) => {
+        $(id).addEventListener('change', syncChoiceGuides);
+      });
+      syncChoiceGuides();
 
       function parseStockNum(raw, opts = {}) {
         if (raw == null) return NaN;
@@ -554,7 +657,6 @@
 
       function showError(msg) {
         const el = $('errorBanner');
-        if (!el) return;
         el.style.display = msg ? 'block' : 'none';
         el.textContent = msg || '';
       }
@@ -620,7 +722,9 @@
           else el.value = '';
         });
         $('f_flow').value = ''; $('f_candle').value = 'UNKNOWN';
-        $('f_ihsg').value = 'NEUTRAL'; $('f_news').value = 'NONE'; $('f_status').value = 'NORMAL';
+        $('f_ihsg').value = 'NEUTRAL'; $('f_news').value = 'NONE';
+        $('f_status').value = 'NORMAL'; $('f_valStatus').value = 'UNKNOWN';
+        syncChoiceGuides();
         showError('');
       });
 
@@ -640,12 +744,15 @@
         const ma20 = parseStockNum($('f_ma20').value);
         const bid = parseStockNum($('f_bid').value, { unit: 'LOT', thousandsComma: true });
         const ask = parseStockNum($('f_ask').value, { unit: 'LOT', thousandsComma: true });
+        const resGap = parseStockNum($('f_resGap').value);
+        const spread = parseStockNum($('f_spread').value);
 
         const flow = $('f_flow').value;
         const candle = $('f_candle').value;
         const ihsg = $('f_ihsg').value;
         const news = $('f_news').value;
         const emitenStatus = $('f_status').value;
+        const valStatus = $('f_valStatus').value;
         const buyers = ($('f_buyers').value || '').trim() || '-';
         const sellers = ($('f_sellers').value || '').trim() || '-';
         const notes = ($('f_notes').value || '').trim() || '-';
@@ -668,39 +775,19 @@
         let hardVeto = false;
         let softGateWarn = false;
 
-        // Gate 1: Status Emiten
-        if (emitenStatus === 'FCA') {
-          hardVeto = true; score -= 3.0;
-          checks.push({ type: 'fail', text: 'GATE EMITEN: FCA / UMA / Suspensi — risiko likuiditas & gap ekstrem.' });
-          reasons.push('status emiten FCA/UMA/suspensi');
-        } else if (emitenStatus === 'SPEC') {
-          softGateWarn = true; score -= 0.7;
-          checks.push({ type: 'warn', text: 'GATE EMITEN: Saham spekulatif / free float kecil — batasi porsi.' });
-        } else {
-          checks.push({ type: 'pass', text: 'GATE EMITEN: Status normal.' });
-        }
+        if (emitenStatus === 'FCA') { hardVeto = true; score -= 3.0; checks.push({ type: 'fail', text: 'GATE EMITEN: FCA/UMA/Suspensi — risiko likuiditas & gap ekstrem.' }); reasons.push('status FCA/UMA/suspensi'); }
+        else if (emitenStatus === 'SPEC') { softGateWarn = true; score -= 0.7; checks.push({ type: 'warn', text: 'GATE EMITEN: Saham spekulatif / free float kecil.' }); }
+        else { checks.push({ type: 'pass', text: 'GATE EMITEN: Status normal.' }); }
 
-        // Gate 2: Berita / Katalis
-        if (news === 'NEG') {
-          hardVeto = true; score -= 2.5;
-          checks.push({ type: 'fail', text: 'GATE BERITA: Ada sentimen negatif / risiko hukum atau aksi korporasi berat.' });
-          reasons.push('berita negatif terverifikasi');
-        } else if (news === 'POS') {
-          score += 0.8;
-          checks.push({ type: 'pass', text: 'GATE BERITA: Ada katalis positif.' });
-        }
+        if (news === 'NEG') { hardVeto = true; score -= 2.5; checks.push({ type: 'fail', text: 'GATE BERITA: Sentimen negatif / risiko hukum atau aksi korporasi berat.' }); reasons.push('berita negatif'); }
+        else if (news === 'POS') { score += 0.8; checks.push({ type: 'pass', text: 'GATE BERITA: Ada katalis positif.' }); }
 
-        // Gate 3: IHSG & Makro
-        if (ihsg === 'BEAR') {
-          softGateWarn = true; score -= 1.2;
-          checks.push({ type: 'warn', text: 'GATE MAKRO: IHSG/global merah dalam — risiko jual serentak besok pagi naik.' });
-          reasons.push('kondisi IHSG/global sedang risk-off');
-        } else if (ihsg === 'BULL') {
-          score += 0.7;
-          checks.push({ type: 'pass', text: 'GATE MAKRO: IHSG/global mendukung (risk-on).' });
-        }
+        if (ihsg === 'BEAR') { softGateWarn = true; score -= 1.2; checks.push({ type: 'warn', text: 'GATE MAKRO: IHSG/global risk-off.' }); reasons.push('IHSG/global merah dalam'); }
+        else if (ihsg === 'BULL') { score += 0.7; checks.push({ type: 'pass', text: 'GATE MAKRO: IHSG/global mendukung.' }); }
 
-        // Mikro & Teknikal
+        if (!isNaN(resGap) && resGap < 2.5) { softGateWarn = true; score -= 0.8; checks.push({ type: 'warn', text: `Ruang naik sempit: jarak ke resistance hanya ${resGap.toFixed(1)}%.` }); reasons.push('nempel resistance'); }
+        if (!isNaN(spread) && spread >= 4) { softGateWarn = true; score -= 0.7; checks.push({ type: 'warn', text: `Spread lebar (${spread} tick) — risiko slippage saat jual pagi.` }); reasons.push('spread lebar'); }
+
         if (!isNaN(prev) && prev > 0) {
           const chg = ((price - prev) / prev) * 100;
           if (chg <= -5) { score -= 1.2; softGateWarn = true; checks.push({ type: 'warn', text: `Turun ${chg.toFixed(1)}% dari Prev.` }); reasons.push(`turun ${Math.abs(chg).toFixed(1)}%`); }
@@ -731,6 +818,9 @@
         if (candle === 'STRONG') { score += 0.7; }
         if (!isNaN(ma5) && !isNaN(ma20) && price >= ma5 && price >= ma20) score += 0.6;
 
+        if (valStatus === 'WEAK_FUND') { checks.push({ type: 'warn', text: 'Catatan Fundamental: Rugi/utang berat — hindari hold jika gagal jual pagi.' }); }
+        else if (valStatus === 'CHEAP') { checks.push({ type: 'pass', text: 'Catatan Fundamental: Valuasi/kas relatif terjaga.' }); }
+
         score = Math.max(0, Math.min(10, Math.round(score * 10) / 10));
 
         const sl = Math.floor(price * 0.97);
@@ -744,21 +834,21 @@
         if (hardVeto || score < 4.5) {
           status = 'AVOID (HINDARI)'; banner = 'avoid'; badge = 'badge-avoid';
           mult = 0;
-          explanation = `Jangan masuk dulu karena ${reasons.length ? reasons.join(', ') : 'gerbang risiko tidak lolos'}. Disiplin menahan kas lebih penting daripada mengejar pantulan semu.`;
+          explanation = `Jangan masuk dulu karena ${reasons.length ? reasons.join(', ') : 'gerbang risiko tidak lolos'}.`;
           entryPlan = !isNaN(arb) ? `Pantau di atas ${Math.max(arb + 2, Math.floor(price * 0.95))}; jangan kejar di ${price}.` : 'Tahan kas / cari saham lain.';
-          trigger = 'Hanya evaluasi ulang jika gerbang merah hilang dan muncul akumulasi jelas.';
+          trigger = 'Evaluasi ulang setelah gerbang merah hilang & muncul akumulasi jelas.';
         } else if (!softGateWarn && score >= 7.0) {
           status = 'BUY CANDIDATE'; banner = 'buy'; badge = 'badge-buy';
           mult = 1.0;
-          explanation = 'Gerbang makro, berita, dan struktur likuiditas relatif selaras. Porsi tetap dibatasi oleh Risk Budget.';
+          explanation = 'Gerbang utama, likuiditas, dan arah dana relatif selaras. Porsi tetap dibatasi Risk Budget.';
           entryPlan = `Cicil masuk di ${price} s.d. ${!isNaN(avg) ? Math.min(price, avg) : price}.`;
           trigger = 'Cek 5 menit sebelum tutup: pastikan offer tidak diguyur.';
         } else {
           status = 'WAIT / CICIL KECIL'; banner = 'wait'; badge = 'badge-wait';
           mult = 0.4;
-          explanation = `Sinyal belum penuh (${reasons.length ? reasons.join(', ') : 'ada catatan makro/teknikal'}). Gunakan porsi kecil saja.`;
+          explanation = `Sinyal belum penuh (${reasons.length ? reasons.join(', ') : 'ada catatan indikator'}). Gunakan porsi kecil saja.`;
           entryPlan = !isNaN(avg) ? `Tunggu area ${Math.min(price, avg)}.` : `Tunggu koreksi sehat di bawah ${price}.`;
-          trigger = 'Konfirmasi IHSG tidak memburuk dan antrean beli bertahan.';
+          trigger = 'Konfirmasi IHSG tidak memburuk & antrean beli bertahan.';
         }
 
         const perLotCost = price * 100 * (1 + fee);
@@ -798,7 +888,9 @@
           avg: isNaN(avg) ? null : avg,
           valB: isNaN(valB) ? null : valB,
           fgnB: isNaN(fgnB) ? null : fgnB,
-          ihsg, news, emitenStatus, riskPct,
+          resGap: isNaN(resGap) ? null : resGap,
+          spread: isNaN(spread) ? null : spread,
+          ihsg, news, emitenStatus, valStatus, riskPct,
           flow: flow || '-', buyers, sellers, notes,
           score, status, explanation, entryPlan, trigger,
           lot, totalCost, sl, estLossRp, tp: `${tp1} – ${tp2}`,
@@ -876,9 +968,9 @@
             <div class="pdf-cell"><small>Saran Masuk / Tunggu</small><strong>${escapeHtml(item.entryPlan)}</strong></div>
             <div class="pdf-cell"><small>Syarat Konfirmasi</small><strong>${escapeHtml(item.trigger)}</strong></div>
             <div class="pdf-cell"><small>Gerbang (IHSG / Berita / Emiten)</small><strong>${escapeHtml(item.ihsg)} / ${escapeHtml(item.news)} / ${escapeHtml(item.emitenStatus)}</strong></div>
+            <div class="pdf-cell"><small>Valuasi &amp; Ruang / Spread</small><strong>${escapeHtml(item.valStatus)} • Res ${item.resGap ?? '-'}% / Spread ${item.spread ?? '-'}</strong></div>
             <div class="pdf-cell"><small>Risk Budget &amp; Porsi</small><strong>${item.riskPct}% • ${item.lot} lot (${fmtRp(item.totalCost)})</strong></div>
-            <div class="pdf-cell"><small>Stop Loss &amp; Estimasi Rugi</small><strong>${item.sl} (${fmtRp(item.estLossRp)})</strong></div>
-            <div class="pdf-cell"><small>Target Jual Pagi</small><strong>${escapeHtml(item.tp)}</strong></div>
+            <div class="pdf-cell"><small>Stop Loss &amp; Target Pagi</small><strong>${item.sl} (${fmtRp(item.estLossRp)}) / ${escapeHtml(item.tp)}</strong></div>
           </div>
           <div class="pdf-box"><strong>Rincian Gerbang &amp; Faktor:</strong><ul style="margin-left:18px; font-size:11.5px;">${checksHtml}</ul></div>
           <div style="font-size:11.5px;"><strong>Catatan:</strong> ${escapeHtml(item.notes)}</div>
