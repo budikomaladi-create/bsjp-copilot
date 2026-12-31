@@ -1,6 +1,6 @@
 // Vercel Serverless Function: /api/parse-stock
 // Tugas: Menerima 1-4 screenshot Stockbit (base64), mengirim ke Gemini Vision
-// dengan Structured JSON Output + fallback model + error detail yang jelas.
+// dengan Structured JSON Output + fallback model + retry singkat saat 503/429.
 
 const DEFAULT_MODELS = [
   process.env.GEMINI_MODEL,
@@ -12,6 +12,8 @@ const DEFAULT_MODELS = [
 function stripBase64Prefix(raw = '') {
   return String(raw).replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '').trim();
 }
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -114,22 +116,32 @@ ATURAN KETAT:
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent` +
         `?key=${encodeURIComponent(apiKey)}`;
 
-      const geminiResp = await fetch(geminiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: 'application/json',
-            responseSchema
-          }
-        })
-      });
+      let succeededForModel = false;
 
-      const rawBody = await geminiResp.text();
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const geminiResp = await fetch(geminiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(30000),
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: 'application/json',
+              responseSchema
+            }
+          })
+        });
 
-      if (!geminiResp.ok) {
+        const rawBody = await geminiResp.text();
+
+        if (geminiResp.ok) {
+          result = JSON.parse(rawBody);
+          usedModel = model;
+          succeededForModel = true;
+          break;
+        }
+
         let googleMsg = rawBody;
         try {
           const errJson = JSON.parse(rawBody);
@@ -144,14 +156,18 @@ ATURAN KETAT:
           detail: String(googleMsg).slice(0, 500)
         };
 
-        if (geminiResp.status === 404) {
+        if ((geminiResp.status === 503 || geminiResp.status === 429) && attempt === 0) {
+          await sleep(1200);
           continue;
         }
+
         break;
       }
 
-      result = JSON.parse(rawBody);
-      usedModel = model;
+      if (succeededForModel) break;
+      if (lastFailure?.status === 404 || lastFailure?.status === 503 || lastFailure?.status === 429) {
+        continue;
+      }
       break;
     }
 
