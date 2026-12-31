@@ -42,11 +42,10 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding: 12px 12px 86px 12px; /* space for mobile bottom nav */
+      padding: 12px 12px 86px 12px;
     }
     .container { max-width: 1120px; margin: 0 auto; }
 
-    /* Header */
     header {
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; margin-bottom: 14px; padding-bottom: 10px;
@@ -69,7 +68,6 @@
     button.sm { min-height: 36px; padding: 6px 10px; font-size: 0.78rem; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Desktop Grid vs Mobile Tab View */
     .grid-main { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; align-items: start; }
 
     .card {
@@ -88,7 +86,6 @@
     .badge-wait { background: var(--amber-bg); color: var(--amber); }
     .badge-avoid { background: var(--red-bg); color: var(--red); }
 
-    /* Upload Zone */
     .upload-zone {
       border: 2px dashed var(--border); border-radius: 12px;
       padding: 20px 14px; text-align: center; background: var(--surface-2);
@@ -111,12 +108,11 @@
       background: rgba(0,0,0,0.8); color: #fff; border: none;
     }
 
-    /* Inputs */
     label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     input, select, textarea {
       width: 100%; background: var(--surface-2); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 11px; font-size: 16px; /* Prevents auto-zoom on iOS/Android */
+      padding: 10px 11px; font-size: 16px;
       font-family: inherit; min-height: 44px;
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
@@ -124,10 +120,8 @@
     .col-span-2 { grid-column: span 2; }
     .col-span-3 { grid-column: span 3; }
 
-    /* Quick Paste Stack */
     .paste-row { display: flex; gap: 8px; }
 
-    /* Decision Output */
     .decision-banner {
       padding: 16px; border-radius: 12px; border: 1px solid var(--border);
       margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -164,16 +158,14 @@
     }
     .verify-row input { width: 22px; height: 22px; min-height: 22px; margin-top: 2px; flex-shrink: 0; }
 
-    .status-msg { font-size: 0.82rem; margin-top: 8px; color: var(--muted); }
+    .status-msg { font-size: 0.82rem; margin-top: 8px; color: var(--muted); word-break: break-word; }
     .status-msg.err { color: var(--red); font-weight: 600; }
     .status-msg.ok { color: var(--green); font-weight: 600; }
 
-    /* Journal Table */
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 600; font-size: 0.74rem; }
 
-    /* Mobile Bottom Navigation */
     .bottom-nav {
       display: none;
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 99;
@@ -193,7 +185,6 @@
     .hidden { display: none !important; }
     .desktop-only { display: inline-flex; }
 
-    /* MOBILE RESPONSIVE OVERRIDES */
     @media (max-width: 880px) {
       body { padding: 10px 10px 84px 10px; }
       .desktop-only { display: none !important; }
@@ -222,7 +213,6 @@
     </header>
 
     <div class="grid-main" id="mainGrid">
-      <!-- PANEL INPUT (Tab 1 di HP) -->
       <section id="inputPanel" data-tab="input">
         <div class="card">
           <div class="card-title">
@@ -301,7 +291,6 @@
         </div>
       </section>
 
-      <!-- PANEL KEPUTUSAN & JURNAL (Tab 2 & 3 di HP) -->
       <section id="outputColumn">
         <div class="card" id="resultCard" data-tab="result">
           <div class="card-title">
@@ -375,7 +364,6 @@
     </div>
   </div>
 
-  <!-- BOTTOM NAVIGATION (KHUSUS HP) -->
   <nav class="bottom-nav" id="bottomNav">
     <button class="nav-btn active" data-target="input">
       <span class="n-ico">📥</span>
@@ -399,7 +387,6 @@
     const $ = id => document.getElementById(id);
     const fmtRp = n => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
 
-    // Mobile Tab Switcher
     function isMobile() { return window.innerWidth <= 880; }
     function switchTab(tab) {
       document.querySelectorAll('.nav-btn').forEach(b => {
@@ -424,7 +411,6 @@
     });
     switchTab('input');
 
-    // Theme Toggle
     $('btnTheme').addEventListener('click', () => {
       const root = document.documentElement;
       const isDark = root.getAttribute('data-theme') === 'dark';
@@ -432,7 +418,6 @@
       $('btnTheme').textContent = isDark ? 'Gelap' : 'Terang';
     });
 
-    // Desktop Toggle Input Panel
     $('btnToggleInput').addEventListener('click', () => {
       const p = $('inputPanel');
       const hidden = p.classList.toggle('hidden');
@@ -440,18 +425,49 @@
       $('btnToggleInput').textContent = hidden ? 'Tampilkan Input' : 'Sembunyikan Input';
     });
 
-    // Upload Zone
+    // Kompres gambar di sisi klien agar payload ke /api/parse-stock tetap ringan
+    async function compressImageFile(file, maxWidth = 1280, quality = 0.82) {
+      const rawUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = rawUrl;
+      });
+
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      const outUrl = canvas.toDataURL('image/jpeg', quality);
+      return { mimeType: 'image/jpeg', data: outUrl };
+    }
+
     $('uploadZone').addEventListener('click', () => $('fileInput').click());
     $('fileInput').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []).slice(0, 4);
       selectedImages = [];
       for (const file of files) {
-        const dataUrl = await new Promise(resolve => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.readAsDataURL(file);
-        });
-        selectedImages.push({ mimeType: file.type || 'image/jpeg', data: dataUrl });
+        try {
+          const compressed = await compressImageFile(file);
+          selectedImages.push(compressed);
+        } catch {
+          const dataUrl = await new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.readAsDataURL(file);
+          });
+          selectedImages.push({ mimeType: file.type || 'image/jpeg', data: dataUrl });
+        }
       }
       renderPreviews();
     });
@@ -476,7 +492,6 @@
       $('aiStatus').className = 'status-msg';
     }
 
-    // Parse AI
     $('btnParseAI').addEventListener('click', async () => {
       const btn = $('btnParseAI');
       const status = $('aiStatus');
@@ -491,8 +506,11 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ images: selectedImages })
         });
-        const json = await resp.json();
-        if (!resp.ok || !json.ok) throw new Error(json.error || 'Gagal memproses gambar.');
+        const json = await resp.json().catch(() => ({}));
+        if (!resp.ok || !json.ok) {
+          const msg = json.error || `HTTP ${resp.status}`;
+          throw new Error(json.detail ? `${msg} — ${json.detail}` : msg);
+        }
         const d = json.data;
         if (!d.is_stockbit) {
           status.textContent = 'Bukan screenshot Stockbit: ' + (d.notes || '');
@@ -503,7 +521,7 @@
         $('chkVerify').checked = false;
         status.textContent = d.date_mismatch
           ? '⚠️ Ada beda tanggal antar tab! Cek kembali sebelum centang verifikasi.'
-          : '✅ Berhasil dibaca! Cek angka lalu centang verifikasi di bawah.';
+          : `✅ Berhasil dibaca (${json.model || 'Gemini'}). Cek angka lalu centang verifikasi.`;
         status.className = d.date_mismatch ? 'status-msg err' : 'status-msg ok';
         runAnalysis(false);
       } catch (err) {
@@ -543,7 +561,6 @@
       }
     }
 
-    // Quick-Paste
     $('btnApplyPaste').addEventListener('click', () => {
       const text = $('quickPaste').value.trim();
       if (!text) return;
@@ -570,7 +587,6 @@
       runAnalysis(true);
     });
 
-    // Reset
     $('btnResetForm').addEventListener('click', () => {
       document.querySelectorAll('#inputPanel input').forEach(el => {
         if (el.id === 'f_capital') el.value = 4000000;
@@ -583,7 +599,6 @@
       renderPreviews();
     });
 
-    // Analyze
     $('btnAnalyze').addEventListener('click', () => runAnalysis(true));
     function runAnalysis(autoSwitchToResult) {
       const ticker = ($('f_ticker').value || '').trim().toUpperCase();
@@ -705,7 +720,6 @@
       }
     }
 
-    // Journal
     function loadJournal() {
       try { return JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]'); }
       catch { return []; }
@@ -726,24 +740,24 @@
       rows.push(lastResult);
       localStorage.setItem(JOURNAL_KEY, JSON.stringify(rows));
       renderJournal();
-      if (isMobile()) switchTab('journal');
     });
     $('btnClearJournal').addEventListener('click', () => {
-      if (confirm('Hapus semua riwayat jurnal BSJP di browser ini?')) {
-        localStorage.removeItem(JOURNAL_KEY);
-        renderJournal();
-      }
+      if (!confirm('Hapus semua catatan jurnal?')) return;
+      localStorage.removeItem(JOURNAL_KEY);
+      renderJournal();
     });
     $('btnExportCSV').addEventListener('click', () => {
       const rows = loadJournal();
       if (!rows.length) return alert('Jurnal masih kosong.');
       const header = 'Tanggal,Ticker,Harga,Skor,Status,Lot\n';
-      const body = rows.map(r => `${r.date},${r.ticker},${r.price},${r.score},${r.status},${r.lot}`).join('\n');
+      const body = rows.map(r => [r.date, r.ticker, r.price, r.score, `"${r.status}"`, r.lot].join(',')).join('\n');
       const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = 'jurnal-bsjp.csv';
       a.click();
+      URL.revokeObjectURL(url);
     });
 
     renderJournal();
