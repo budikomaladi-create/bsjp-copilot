@@ -1,6 +1,16 @@
 // Vercel Serverless Function: /api/parse-stock
-// Tugas: Menerima 1-4 screenshot Stockbit (base64), mengirim ke Gemini Vision dengan
-// System Instruction khusus saham BSJP + Structured JSON Output, lalu mengembalikan JSON.
+// Tugas: Menerima 1-4 screenshot Stockbit (base64), mengirim ke Gemini Vision
+// dengan Structured JSON Output + fallback model + error detail yang jelas.
+
+const DEFAULT_MODELS = [
+  process.env.GEMINI_MODEL,
+  'gemini-2.5-flash',
+  'gemini-2.0-flash'
+].filter(Boolean);
+
+function stripBase64Prefix(raw = '') {
+  return String(raw).replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '').trim();
+}
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -15,7 +25,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Gunakan metode POST.' });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) {
     return res.status(500).json({
       error: 'GEMINI_API_KEY belum diatur di Environment Variables Vercel.'
@@ -44,9 +54,10 @@ ATURAN KETAT:
     ];
 
     for (const img of images) {
-      const mimeType = img.mimeType || 'image/jpeg';
-      const base64Data = (img.data || '').replace(/^data:image\/\w+;base64,/, '');
+      const mimeType = img?.mimeType || 'image/jpeg';
+      const base64Data = stripBase64Prefix(img?.data || '');
       if (!base64Data) continue;
+
       parts.push({
         inline_data: {
           mime_type: mimeType,
@@ -55,70 +66,117 @@ ATURAN KETAT:
       });
     }
 
+    if (parts.length === 1) {
+      return res.status(400).json({ error: 'Data base64 gambar kosong atau tidak valid.' });
+    }
+
     const responseSchema = {
-      type: "OBJECT",
+      type: 'OBJECT',
       properties: {
-        is_stockbit: { type: "BOOLEAN" },
-        ticker: { type: "STRING", nullable: true },
-        jam_wib: { type: "STRING", nullable: true },
-        data_date: { type: "STRING", nullable: true },
-        broker_date: { type: "STRING", nullable: true },
-        date_mismatch: { type: "BOOLEAN" },
-        last_price: { type: "NUMBER", nullable: true },
-        prev_close: { type: "NUMBER", nullable: true },
-        avg_price: { type: "NUMBER", nullable: true },
-        open_price: { type: "NUMBER", nullable: true },
-        high_price: { type: "NUMBER", nullable: true },
-        low_price: { type: "NUMBER", nullable: true },
-        ara: { type: "NUMBER", nullable: true },
-        arb: { type: "NUMBER", nullable: true },
-        ma5: { type: "NUMBER", nullable: true },
-        ma10: { type: "NUMBER", nullable: true },
-        ma20: { type: "NUMBER", nullable: true },
-        val_billion: { type: "NUMBER", nullable: true },
-        foreign_net_billion: { type: "NUMBER", nullable: true },
-        total_bid_lot: { type: "NUMBER", nullable: true },
-        total_ask_lot: { type: "NUMBER", nullable: true },
-        top_buyers: { type: "STRING", nullable: true },
-        top_sellers: { type: "STRING", nullable: true },
-        trade_flow_bias: { type: "STRING", nullable: true },
-        bid_offer_status: { type: "STRING", nullable: true },
-        notes: { type: "STRING", nullable: true }
+        is_stockbit: { type: 'BOOLEAN' },
+        ticker: { type: 'STRING', nullable: true },
+        jam_wib: { type: 'STRING', nullable: true },
+        data_date: { type: 'STRING', nullable: true },
+        broker_date: { type: 'STRING', nullable: true },
+        date_mismatch: { type: 'BOOLEAN' },
+        last_price: { type: 'NUMBER', nullable: true },
+        prev_close: { type: 'NUMBER', nullable: true },
+        avg_price: { type: 'NUMBER', nullable: true },
+        open_price: { type: 'NUMBER', nullable: true },
+        high_price: { type: 'NUMBER', nullable: true },
+        low_price: { type: 'NUMBER', nullable: true },
+        ara: { type: 'NUMBER', nullable: true },
+        arb: { type: 'NUMBER', nullable: true },
+        ma5: { type: 'NUMBER', nullable: true },
+        ma10: { type: 'NUMBER', nullable: true },
+        ma20: { type: 'NUMBER', nullable: true },
+        val_billion: { type: 'NUMBER', nullable: true },
+        foreign_net_billion: { type: 'NUMBER', nullable: true },
+        total_bid_lot: { type: 'NUMBER', nullable: true },
+        total_ask_lot: { type: 'NUMBER', nullable: true },
+        top_buyers: { type: 'STRING', nullable: true },
+        top_sellers: { type: 'STRING', nullable: true },
+        trade_flow_bias: { type: 'STRING', nullable: true },
+        bid_offer_status: { type: 'STRING', nullable: true },
+        notes: { type: 'STRING', nullable: true }
       },
-      required: ["is_stockbit", "date_mismatch"]
+      required: ['is_stockbit', 'date_mismatch']
     };
 
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const modelsToTry = [...new Set(DEFAULT_MODELS)];
+    let lastFailure = null;
+    let result = null;
+    let usedModel = null;
 
-    const geminiResp = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: "application/json",
-          responseSchema
+    for (const model of modelsToTry) {
+      const geminiUrl =
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent` +
+        `?key=${encodeURIComponent(apiKey)}`;
+
+      const geminiResp = await fetch(geminiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: 'application/json',
+            responseSchema
+          }
+        })
+      });
+
+      const rawBody = await geminiResp.text();
+
+      if (!geminiResp.ok) {
+        let googleMsg = rawBody;
+        try {
+          const errJson = JSON.parse(rawBody);
+          googleMsg = errJson?.error?.message || rawBody;
+        } catch (_) {
+          // biarkan rawBody
         }
-      })
-    });
 
-    if (!geminiResp.ok) {
-      const errText = await geminiResp.text();
-      return res.status(geminiResp.status).json({
-        error: 'Gagal menghubungi Gemini API.',
-        detail: errText.slice(0, 500)
+        lastFailure = {
+          status: geminiResp.status,
+          model,
+          detail: String(googleMsg).slice(0, 500)
+        };
+
+        // Lanjut coba model berikutnya hanya jika model tidak ditemukan (404)
+        if (geminiResp.status === 404) {
+          continue;
+        }
+        break;
+      }
+
+      result = JSON.parse(rawBody);
+      usedModel = model;
+      break;
+    }
+
+    if (!result) {
+      const status = lastFailure?.status || 502;
+      return res.status(status).json({
+        error: `Gemini API (${lastFailure?.model || 'unknown'}): ${lastFailure?.detail || 'Gagal menghubungi Gemini API.'}`,
+        model: lastFailure?.model,
+        detail: lastFailure?.detail
       });
     }
 
-    const result = await geminiResp.json();
-    const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-    const parsed = JSON.parse(rawText);
+    const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!rawText) {
+      return res.status(502).json({
+        error: 'Respons Gemini kosong / terblokir filter.',
+        model: usedModel
+      });
+    }
 
-    return res.status(200).json({ ok: true, data: parsed });
+    const parsed = JSON.parse(rawText);
+    return res.status(200).json({ ok: true, model: usedModel, data: parsed });
   } catch (err) {
     return res.status(500).json({
-      error: 'Terjadi kesalahan server saat membaca gambar.',
+      error: `Terjadi kesalahan server: ${err.message}`,
       detail: err.message
     });
   }
