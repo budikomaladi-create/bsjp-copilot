@@ -4,8 +4,9 @@
 
 const DEFAULT_MODELS = [
   process.env.GEMINI_MODEL,
-  'gemini-2.5-flash',
-  'gemini-2.0-flash'
+  'gemini-3.8-flash',
+  'gemini-3.5-flash',
+  'gemini-2.5-flash'
 ].filter(Boolean);
 
 function stripBase64Prefix(raw = '') {
@@ -143,7 +144,6 @@ ATURAN KETAT:
           detail: String(googleMsg).slice(0, 500)
         };
 
-        // Lanjut coba model berikutnya hanya jika model tidak ditemukan (404)
         if (geminiResp.status === 404) {
           continue;
         }
