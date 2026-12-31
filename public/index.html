@@ -3,199 +3,231 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f1115" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>BSJP Decision Copilot</title>
+  <meta name="theme-color" content="#131716" />
+  <title>BSJP Copilot — Analisa Manual &amp; Ekspor PDF</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --surface: #171a21;
-      --surface-2: #1f242e;
-      --border: #2a3140;
-      --text: #eef2f7;
-      --muted: #9aa5b5;
-      --accent: #3b82f6;
-      --green: #10b981;
-      --green-bg: rgba(16,185,129,0.14);
-      --amber: #f59e0b;
-      --amber-bg: rgba(245,158,11,0.14);
-      --red: #ef4444;
-      --red-bg: rgba(239,68,68,0.14);
+      --bg: #131716;
+      --surface: #1b2120;
+      --surface-2: #222928;
+      --border: #303a38;
+      --text: #e6ece9;
+      --muted: #9aa8a2;
+      --accent: #3ea683;
+      --accent-soft: rgba(62, 166, 131, 0.16);
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.13);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
       --radius: 14px;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
     [data-theme="light"] {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-2: #f1f4f8;
-      --border: #dce2ec;
-      --text: #111827;
-      --muted: #5b6677;
-      --accent: #2563eb;
-      --green-bg: rgba(16,185,129,0.12);
-      --amber-bg: rgba(245,158,11,0.12);
-      --red-bg: rgba(239,68,68,0.12);
+      --bg: #eef2f0;
+      --surface: #f9fbfa;
+      --surface-2: #e9efec;
+      --border: #cfd9d4;
+      --text: #1c2421;
+      --muted: #5a6762;
+      --accent: #258565;
+      --accent-soft: rgba(37, 133, 101, 0.12);
+      --green: #15803d;
+      --green-bg: rgba(21, 128, 61, 0.12);
+      --amber: #b45309;
+      --amber-bg: rgba(180, 83, 9, 0.12);
+      --red: #b91c1c;
+      --red-bg: rgba(185, 28, 28, 0.12);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: var(--font);
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
       padding: 12px 12px 86px 12px;
     }
-    .container { max-width: 1120px; margin: 0 auto; }
+    .container { max-width: 1180px; margin: 0 auto; }
 
     header {
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; margin-bottom: 14px; padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border); flex-wrap: wrap;
     }
     .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
-    .brand p { font-size: 0.76rem; color: var(--muted); }
-    .header-actions { display: flex; gap: 6px; align-items: center; }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+    .header-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
-    button, .btn {
+    button {
       background: var(--surface-2); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 14px; font-size: 0.88rem; font-weight: 600;
-      cursor: pointer; transition: 0.15s; min-height: 44px;
+      padding: 9px 13px; font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: 0.15s; min-height: 42px;
     }
-    button:active { transform: scale(0.98); }
     button:hover { border-color: var(--accent); }
+    button:active { transform: scale(0.98); }
     button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button.danger { color: var(--red); border-color: rgba(239,68,68,0.4); }
+    button.danger { color: var(--red); border-color: rgba(248, 113, 113, 0.4); }
     button.sm { min-height: 36px; padding: 6px 10px; font-size: 0.78rem; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .grid-main { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; align-items: start; }
-
+    .grid-main { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; align-items: start; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
     }
     .card-title {
-      font-size: 0.94rem; font-weight: 700; margin-bottom: 12px;
+      font-size: 0.95rem; font-weight: 700; margin-bottom: 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
+    .help-box {
+      background: var(--accent-soft); border: 1px solid rgba(62, 166, 131, 0.28);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.8rem; color: var(--text);
+      margin-bottom: 12px;
+    }
+    .help-box ul { margin-left: 16px; margin-top: 4px; }
+
     .badge {
       display: inline-block; padding: 4px 10px; border-radius: 999px;
-      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.02em;
+      font-size: 0.74rem; font-weight: 700;
     }
     .badge-buy { background: var(--green-bg); color: var(--green); }
     .badge-wait { background: var(--amber-bg); color: var(--amber); }
     .badge-avoid { background: var(--red-bg); color: var(--red); }
 
-    .upload-zone {
-      border: 2px dashed var(--border); border-radius: 12px;
-      padding: 20px 14px; text-align: center; background: var(--surface-2);
-      cursor: pointer; transition: 0.15s; margin-bottom: 12px;
-    }
-    .upload-zone:hover { border-color: var(--accent); }
-    .upload-zone .icon { font-size: 1.7rem; margin-bottom: 6px; }
-    .upload-zone strong { font-size: 0.95rem; display: block; }
-    .upload-zone p { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
-
-    .preview-grid { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 12px; }
-    .preview-item {
-      position: relative; width: 72px; height: 104px; border-radius: 8px;
-      overflow: hidden; border: 1px solid var(--border);
-    }
-    .preview-item img { width: 100%; height: 100%; object-fit: cover; }
-    .preview-item button {
-      position: absolute; top: 3px; right: 3px; min-height: 24px; width: 24px;
-      padding: 0; font-size: 0.9rem; border-radius: 50%;
-      background: rgba(0,0,0,0.8); color: #fff; border: none;
-    }
-
-    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    input, select, textarea {
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    label { display: block; font-size: 0.77rem; font-weight: 700; margin-bottom: 2px; }
+    .hint { display: block; font-size: 0.69rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
       width: 100%; background: var(--surface-2); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 11px; font-size: 16px;
-      font-family: inherit; min-height: 44px;
+      padding: 9px 11px; font-size: 15px; font-family: inherit; min-height: 42px;
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .col-span-2 { grid-column: span 2; }
-    .col-span-3 { grid-column: span 3; }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
 
     .paste-row { display: flex; gap: 8px; }
 
     .decision-banner {
-      padding: 16px; border-radius: 12px; border: 1px solid var(--border);
+      padding: 15px; border-radius: 12px; border: 1px solid var(--border);
       margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .decision-banner.buy { background: var(--green-bg); border-color: rgba(16,185,129,0.45); }
-    .decision-banner.wait { background: var(--amber-bg); border-color: rgba(245,158,11,0.45); }
-    .decision-banner.avoid { background: var(--red-bg); border-color: rgba(239,68,68,0.45); }
-    .decision-status { font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
-    .score-box { text-align: right; flex-shrink: 0; }
-    .score-num { font-size: 1.55rem; font-weight: 800; }
+    .decision-banner.buy { background: var(--green-bg); border-color: rgba(74, 222, 128, 0.45); }
+    .decision-banner.wait { background: var(--amber-bg); border-color: rgba(251, 191, 36, 0.45); }
+    .decision-banner.avoid { background: var(--red-bg); border-color: rgba(248, 113, 113, 0.45); }
+    .decision-status { font-size: 1.25rem; font-weight: 800; }
+    .score-num { font-size: 1.45rem; font-weight: 800; text-align: right; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 14px; }
-    .kpi {
+    .advice-card {
       background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 11px 12px;
+      border-radius: 12px; padding: 12px; margin-bottom: 12px; font-size: 0.86rem;
     }
-    .kpi .k-label { font-size: 0.74rem; color: var(--muted); }
-    .kpi .k-val { font-size: 1.05rem; font-weight: 800; margin-top: 3px; }
+    .advice-card h4 { font-size: 0.86rem; margin-bottom: 6px; color: var(--accent); }
+    .advice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .mini-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 10px;
+    }
+    .mini-box .m-lbl { font-size: 0.7rem; color: var(--muted); }
+    .mini-box .m-val { font-size: 0.94rem; font-weight: 800; margin-top: 2px; }
 
-    .veto-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .kpi .k-label { font-size: 0.72rem; color: var(--muted); }
+    .kpi .k-val { font-size: 1.02rem; font-weight: 800; margin-top: 2px; }
+
+    .veto-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
     .veto-item {
-      font-size: 0.86rem; padding: 10px 12px; border-radius: 10px;
+      font-size: 0.84rem; padding: 9px 11px; border-radius: 10px;
       background: var(--surface-2); border-left: 4px solid var(--border);
     }
     .veto-item.fail { border-left-color: var(--red); background: var(--red-bg); }
     .veto-item.warn { border-left-color: var(--amber); background: var(--amber-bg); }
     .veto-item.pass { border-left-color: var(--green); }
 
-    .verify-row {
-      display: flex; align-items: flex-start; gap: 10px;
-      margin: 14px 0; padding: 12px; border-radius: 10px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      font-size: 0.85rem; cursor: pointer;
+    .cache-pill {
+      font-size: 0.74rem; padding: 4px 9px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
     }
-    .verify-row input { width: 22px; height: 22px; min-height: 22px; margin-top: 2px; flex-shrink: 0; }
 
-    .status-msg { font-size: 0.82rem; margin-top: 8px; color: var(--muted); word-break: break-word; }
-    .status-msg.err { color: var(--red); font-weight: 600; }
-    .status-msg.ok { color: var(--green); font-weight: 600; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; font-size: 0.74rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { text-align: left; padding: 9px 7px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.72rem; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .bottom-nav {
-      display: none;
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 99;
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 99;
       background: var(--surface); border-top: 1px solid var(--border);
       padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
       grid-template-columns: repeat(3, 1fr); gap: 6px;
     }
     .nav-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; min-height: 48px; padding: 6px 4px;
-      background: transparent; border: none; color: var(--muted);
+      gap: 2px; min-height: 48px; background: transparent; border: none; color: var(--muted);
       font-size: 0.74rem; font-weight: 700; border-radius: 10px;
     }
-    .nav-btn .n-ico { font-size: 1.15rem; line-height: 1; }
     .nav-btn.active { background: var(--surface-2); color: var(--accent); }
 
-    .hidden { display: none !important; }
-    .desktop-only { display: inline-flex; }
-
-    @media (max-width: 880px) {
-      body { padding: 10px 10px 84px 10px; }
-      .desktop-only { display: none !important; }
-      .grid-main { grid-template-columns: 1fr; gap: 0; }
+    .mobile-hidden { display: block; }
+    @media (max-width: 900px) {
+      .grid-main { grid-template-columns: 1fr; }
       .bottom-nav { display: grid; }
-      .form-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; }
-      .col-span-3 { grid-column: span 2; }
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
       .paste-row { flex-direction: column; }
       .mobile-hidden { display: none !important; }
-      .decision-status { font-size: 1.2rem; }
-      .score-num { font-size: 1.4rem; }
+    }
+
+    /* Area khusus cetak PDF (disembunyikan di layar normal) */
+    #printSheet { display: none; }
+    @media print {
+      body { background: #fff !important; color: #111 !important; padding: 0 !important; }
+      .container, .bottom-nav { display: none !important; }
+      #printSheet {
+        display: block !important;
+        font-family: "Segoe UI", Roboto, Arial, sans-serif;
+        color: #111;
+        padding: 18px 22px;
+      }
+      .pdf-header {
+        border-bottom: 2px solid #1f5c48;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .pdf-header h2 { font-size: 18px; color: #133b2e; }
+      .pdf-meta { font-size: 11px; color: #4b5563; text-align: right; }
+      .pdf-box {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 12px;
+        background: #f8fafc;
+      }
+      .pdf-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        font-size: 12px;
+        margin-bottom: 12px;
+      }
+      .pdf-cell {
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 8px 10px;
+        background: #fff;
+      }
+      .pdf-cell small { display: block; color: #64748b; font-size: 10px; }
+      .pdf-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 8px; }
+      .pdf-table th, .pdf-table td {
+        border: 1px solid #cbd5e1;
+        padding: 6px 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+      .pdf-table th { background: #eef4f1; color: #133b2e; }
+      .pdf-note { font-size: 10.5px; color: #475569; margin-top: 12px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
     }
   </style>
 </head>
@@ -203,146 +235,236 @@
   <div class="container">
     <header>
       <div class="brand">
-        <h1>BSJP Copilot</h1>
-        <p>Stockbit + Gemini AI • Mobile Ready</p>
+        <h1>BSJP Copilot • Manual &amp; PDF</h1>
+        <p>Analisa multi-saham • Cache lokal perangkat • Ekspor laporan PDF rapi</p>
       </div>
       <div class="header-actions">
-        <button id="btnToggleInput" class="sm desktop-only">Sembunyikan Input</button>
-        <button id="btnTheme" class="sm">Terang</button>
+        <span id="cachePill" class="cache-pill">Cache Lokal: 0 saham</span>
+        <button id="btnTheme" class="sm">Tema Terang</button>
       </div>
     </header>
 
-    <div class="grid-main" id="mainGrid">
-      <section id="inputPanel" data-tab="input">
+    <div class="grid-main">
+      <!-- PANEL INPUT -->
+      <section id="inputPanel">
         <div class="card">
           <div class="card-title">
-            <span>1. Upload Screenshot Stockbit</span>
-            <span class="badge badge-wait">Maks 4</span>
+            <span>Quick-Paste 1 Baris (Opsional)</span>
+            <button id="btnClearPaste" class="sm">Bersihkan</button>
           </div>
-          <div class="upload-zone" id="uploadZone">
-            <div class="icon">📸</div>
-            <strong>Ketuk untuk pilih 1–4 screenshot</strong>
-            <p>Chart/Header, Orderbook, Trade Flow, Broker Summary / Foreign</p>
-            <input type="file" id="fileInput" accept="image/*" multiple class="hidden" />
-          </div>
-          <div class="preview-grid" id="previewGrid"></div>
-          <button class="primary" id="btnParseAI" style="width:100%;" disabled>Baca Gambar dengan Gemini AI</button>
-          <div class="status-msg" id="aiStatus">Belum ada gambar dipilih.</div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>2. Quick-Paste 1 Baris (Cadangan)</span>
-          </div>
+          <div class="hint">Tempel format ringkas saham apa saja lalu klik Terapkan.</div>
           <div class="paste-row">
-            <input type="text" id="quickPaste" placeholder="TICKER: FUTR | HARGA: 138 | AVG: 137 | VAL: 3.76B" />
-            <button id="btnApplyPaste" style="white-space:nowrap;">Terapkan</button>
+            <input id="quickPaste" placeholder="TICKER: ABCD | HARGA: 250 | PREV: 244 | AVG: 248 | MA5/10/20: 246/240/232 | VAL: 12.5B | FOREIGN: +1.2 | BID: 45000 | ASK: 21000 | ARB: 224" />
+            <button id="btnApplyPaste" class="primary">Terapkan</button>
           </div>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span>3. Parameter Saham</span>
-            <button id="btnResetForm" class="danger sm">Reset</button>
+            <span>Form Input Manual Saham</span>
+            <button id="btnReset" class="danger sm">Reset</button>
           </div>
+
+          <div class="help-box">
+            <strong>Panduan Singkat (Bahasa Awam):</strong>
+            <ul>
+              <li><strong>Ticker:</strong> Kode saham yang sedang kamu cek (bebas saham apa saja).</li>
+              <li><strong>VAL (Miliar Rp):</strong> Total nilai transaksi hari ini. Semakin besar makin mudah dijual besok pagi.</li>
+              <li><strong>Foreign Net (B):</strong> Aliran dana asing dalam Miliar. Jika di Stockbit tertulis <code>120M</code> (juta), isi <code>0.12</code>. Jika jual bersih, pakai minus (<code>-0.45</code>).</li>
+              <li><strong>Avg Intraday &amp; MA:</strong> Bandingkan harga sekarang dengan rata-rata transaksi hari ini dan garis tren (MA5/MA20).</li>
+              <li><strong>Bid vs Ask:</strong> Antrean beli vs antrean jual. Bid jauh lebih kecil dari Ask berarti tekanan jual masih berat.</li>
+            </ul>
+          </div>
+
           <div class="form-grid">
-            <div><label>Ticker</label><input id="f_ticker" placeholder="FUTR" autocapitalize="characters" /></div>
-            <div><label>Jam (WIB)</label><input id="f_jam" placeholder="15:45" /></div>
-            <div><label>Tgl Data Utama</label><input id="f_date" placeholder="30 Des 26" /></div>
-            <div><label>Tgl Broker</label><input id="f_broker_date" placeholder="30 Des 26" /></div>
+            <div>
+              <label>Ticker</label>
+              <span class="hint">Kode saham BEI</span>
+              <input id="f_ticker" placeholder="Mis. BBCA / TLKM" autocapitalize="characters" />
+            </div>
+            <div>
+              <label>Tanggal Data</label>
+              <span class="hint">Tanggal di Stockbit</span>
+              <input id="f_date" placeholder="31 Des 26" />
+            </div>
+            <div>
+              <label>Jam Pantau (WIB)</label>
+              <span class="hint">Idealnya 15:30–15:50</span>
+              <input id="f_jam" placeholder="15:45" />
+            </div>
 
-            <div><label>Harga Terakhir</label><input id="f_price" type="number" inputmode="decimal" /></div>
-            <div><label>Prev Close</label><input id="f_prev" type="number" inputmode="decimal" /></div>
-            <div><label>Avg Intraday</label><input id="f_avg" type="number" inputmode="decimal" /></div>
-            <div><label>VAL (Miliar Rp)</label><input id="f_val" type="number" step="0.01" inputmode="decimal" /></div>
+            <div>
+              <label>Harga Terakhir</label>
+              <span class="hint">Harga terkini/tutup</span>
+              <input id="f_price" type="number" inputmode="decimal" />
+            </div>
+            <div>
+              <label>Prev Close</label>
+              <span class="hint">Tutup hari sebelumnya</span>
+              <input id="f_prev" type="number" inputmode="decimal" />
+            </div>
+            <div>
+              <label>Avg Intraday</label>
+              <span class="hint">Rata-rata harga hari ini</span>
+              <input id="f_avg" type="number" inputmode="decimal" />
+            </div>
 
-            <div><label>MA5</label><input id="f_ma5" type="number" inputmode="decimal" /></div>
-            <div><label>MA10</label><input id="f_ma10" type="number" inputmode="decimal" /></div>
-            <div><label>MA20</label><input id="f_ma20" type="number" inputmode="decimal" /></div>
-            <div><label>Foreign Net (B)</label><input id="f_foreign" type="number" step="0.01" placeholder="+1.25 / -0.5" /></div>
+            <div>
+              <label>VAL (Miliar Rp)</label>
+              <span class="hint">Likuiditas (≥ 1B aman)</span>
+              <input id="f_val" type="number" step="0.01" inputmode="decimal" />
+            </div>
+            <div>
+              <label>Foreign Net (B)</label>
+              <span class="hint">+ beli, - jual (Miliar)</span>
+              <input id="f_foreign" type="number" step="0.01" placeholder="0.00" />
+            </div>
+            <div>
+              <label>ARB</label>
+              <span class="hint">Batas turun hari ini</span>
+              <input id="f_arb" type="number" inputmode="numeric" />
+            </div>
 
-            <div><label>ARA</label><input id="f_ara" type="number" inputmode="numeric" /></div>
-            <div><label>ARB</label><input id="f_arb" type="number" inputmode="numeric" /></div>
-            <div><label>Total Bid Lot</label><input id="f_bid" type="number" inputmode="numeric" /></div>
-            <div><label>Total Ask Lot</label><input id="f_ask" type="number" inputmode="numeric" /></div>
+            <div>
+              <label>MA5</label>
+              <span class="hint">Rata-rata 5 hari</span>
+              <input id="f_ma5" type="number" inputmode="decimal" />
+            </div>
+            <div>
+              <label>MA10</label>
+              <span class="hint">Rata-rata 10 hari</span>
+              <input id="f_ma10" type="number" inputmode="decimal" />
+            </div>
+            <div>
+              <label>MA20</label>
+              <span class="hint">Rata-rata 20 hari</span>
+              <input id="f_ma20" type="number" inputmode="decimal" />
+            </div>
 
-            <div class="col-span-2">
-              <label>Bias Trade Flow</label>
+            <div>
+              <label>Total Bid (Lot)</label>
+              <span class="hint">Antrean beli</span>
+              <input id="f_bid" type="number" inputmode="numeric" />
+            </div>
+            <div>
+              <label>Total Ask (Lot)</label>
+              <span class="hint">Antrean jual</span>
+              <input id="f_ask" type="number" inputmode="numeric" />
+            </div>
+            <div>
+              <label>Arah Broker Summary</label>
+              <span class="hint">Big Acc / Netral / Big Dist</span>
               <select id="f_flow">
                 <option value="">— Pilih —</option>
-                <option value="ACC">Net Acc (Akumulasi Big Money)</option>
+                <option value="ACC">Akumulasi (Big Acc / Hijau)</option>
                 <option value="NEUTRAL">Netral / Campuran</option>
-                <option value="DIST">Net Dist (Distribusi Big Money)</option>
+                <option value="DIST">Distribusi (Big Dist / Merah)</option>
               </select>
             </div>
-            <div class="col-span-2"><label>Top Buyers (kode &amp; avg)</label><input id="f_buyers" placeholder="AK(147), XL(148)" /></div>
-            <div class="col-span-2"><label>Top Sellers (kode &amp; avg)</label><input id="f_sellers" placeholder="MG, BQ" /></div>
-            <div class="col-span-2"><label>Catatan AI / Manual</label><input id="f_notes" placeholder="Catatan tanggal / bid-offer" /></div>
 
-            <div><label>Modal Kas (Rp)</label><input id="f_capital" type="number" inputmode="numeric" value="4000000" /></div>
-            <div><label>Fee Beli (%)</label><input id="f_fee_buy" type="number" step="0.01" inputmode="decimal" value="0.15" /></div>
+            <div>
+              <label>Top Buyer &amp; Avg</label>
+              <span class="hint">Pembeli utama</span>
+              <input id="f_buyers" placeholder="Opsional" />
+            </div>
+            <div>
+              <label>Top Seller &amp; Avg</label>
+              <span class="hint">Penjual utama</span>
+              <input id="f_sellers" placeholder="Opsional" />
+            </div>
+            <div>
+              <label>Kondisi Candle Sore</label>
+              <span class="hint">Posisi tutup harian</span>
+              <select id="f_candle">
+                <option value="UNKNOWN">— Pilih —</option>
+                <option value="STRONG">Hijau / Pantul di Support</option>
+                <option value="WEAK">Merah / Menekan Support</option>
+                <option value="SIDEWAYS">Sideways / Ragu-ragu</option>
+              </select>
+            </div>
+
+            <div>
+              <label>Modal Kas (Rp)</label>
+              <span class="hint">Dana siap pakai BSJP</span>
+              <input id="f_capital" type="number" inputmode="numeric" value="4000000" />
+            </div>
+            <div>
+              <label>Fee Beli (%)</label>
+              <span class="hint">Fee sekuritas</span>
+              <input id="f_fee" type="number" step="0.01" value="0.15" />
+            </div>
+            <div>
+              <label>Catatan Pribadi</label>
+              <span class="hint">Sentimen / berita</span>
+              <input id="f_notes" placeholder="Opsional" />
+            </div>
           </div>
 
-          <label class="verify-row" for="chkVerify">
-            <input type="checkbox" id="chkVerify" />
-            <span>Saya sudah cek minimal <strong>harga, VAL, foreign net, &amp; tanggal data</strong> sudah benar.</span>
-          </label>
-          <button class="primary" id="btnAnalyze" style="width:100%;">Jalankan Analisa Veto &amp; Sizing</button>
+          <button class="primary" id="btnAnalyze" style="width:100%; margin-top:14px;">
+            Analisa Lengkap &amp; Rencana Masuk
+          </button>
         </div>
       </section>
 
+      <!-- HASIL & JURNAL LOKAL -->
       <section id="outputColumn">
-        <div class="card" id="resultCard" data-tab="result">
+        <div class="card" id="resultCard">
           <div class="card-title">
-            <span>Hasil Keputusan BSJP</span>
+            <span>Hasil Analisa &amp; Saran Eksekusi</span>
             <span id="resTicker" class="badge badge-wait">—</span>
           </div>
 
           <div class="decision-banner wait" id="decisionBanner">
             <div>
-              <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">STATUS KEPUTUSAN</div>
+              <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">KEPUTUSAN</div>
               <div class="decision-status" id="resStatus">MENUNGGU DATA</div>
             </div>
-            <div class="score-box">
-              <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">SKOR</div>
+            <div>
+              <div style="font-size:0.72rem; color:var(--muted); font-weight:700; text-align:right;">SKOR</div>
               <div class="score-num" id="resScore">— / 10</div>
             </div>
           </div>
 
-          <div class="kpi-grid">
-            <div class="kpi">
-              <div class="k-label">Lot Maksimal</div>
-              <div class="k-val" id="resLot">0 lot</div>
-            </div>
-            <div class="kpi">
-              <div class="k-label">Nilai + Fee Beli</div>
-              <div class="k-val" id="resValue">Rp 0</div>
-            </div>
-            <div class="kpi">
-              <div class="k-label">Stop Loss (-3%)</div>
-              <div class="k-val" id="resSL">—</div>
-            </div>
-            <div class="kpi">
-              <div class="k-label">Target Pagi (+3% s.d. +5%)</div>
-              <div class="k-val" id="resTP">—</div>
+          <div class="advice-card">
+            <h4>Penjelasan untuk Pemula (Kenapa Begitu?)</h4>
+            <div id="resExplanation">Isi data saham di sebelah kiri lalu klik <strong>Analisa Lengkap</strong>.</div>
+            <div class="advice-grid">
+              <div class="mini-box">
+                <div class="m-lbl">Saran Harga Masuk / Area Tunggu</div>
+                <div class="m-val" id="resEntryPlan">—</div>
+              </div>
+              <div class="mini-box">
+                <div class="m-lbl">Syarat Konfirmasi Sebelum Beli</div>
+                <div class="m-val" id="resTrigger">—</div>
+              </div>
             </div>
           </div>
 
-          <div style="font-size:0.84rem; font-weight:700; margin-bottom:4px;">Pemeriksaan Gerbang Veto</div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="k-label">Rekomendasi Porsi</div><div class="k-val" id="resLot">0 lot</div></div>
+            <div class="kpi"><div class="k-label">Estimasi Modal + Fee</div><div class="k-val" id="resValue">Rp 0</div></div>
+            <div class="kpi"><div class="k-label">Batas Aman / Stop Loss</div><div class="k-val" id="resSL">—</div></div>
+            <div class="kpi"><div class="k-label">Target Jual Pagi</div><div class="k-val" id="resTP">—</div></div>
+          </div>
+
+          <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">Rincian Faktor yang Diperiksa</div>
           <ul class="veto-list" id="vetoList">
-            <li class="veto-item">Upload screenshot Stockbit atau isi parameter lalu ketuk <strong>Jalankan Analisa</strong>.</li>
+            <li class="veto-item">Belum ada analisa.</li>
           </ul>
 
-          <div style="display:flex; gap:8px; margin-top:14px;">
-            <button id="btnSaveJournal" class="primary" style="flex:1;">Simpan ke Jurnal</button>
-            <button id="btnExportCSV">CSV</button>
+          <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+            <button id="btnSaveJournal" class="primary" style="flex:1;">Simpan ke Cache Lokal</button>
+            <button id="btnExportCurrentPDF">PDF Analisa Ini</button>
           </div>
         </div>
 
-        <div class="card" id="journalCard" data-tab="journal">
+        <div class="card" id="journalCard">
           <div class="card-title">
-            <span>Jurnal BSJP</span>
-            <button id="btnClearJournal" class="danger sm">Hapus Semua</button>
+            <span>Riwayat Cache Lokal</span>
+            <div class="row-actions">
+              <button id="btnExportAllPDF" class="sm">PDF Semua</button>
+              <button id="btnClearJournal" class="danger sm">Hapus Semua</button>
+            </div>
           </div>
           <div style="overflow-x:auto;">
             <table>
@@ -352,8 +474,8 @@
                   <th>Ticker</th>
                   <th>Harga</th>
                   <th>Skor</th>
-                  <th>Status</th>
-                  <th>Lot</th>
+                  <th>Keputusan</th>
+                  <th>Aksi</th>
                 </tr>
               </thead>
               <tbody id="journalBody"></tbody>
@@ -364,34 +486,25 @@
     </div>
   </div>
 
-  <nav class="bottom-nav" id="bottomNav">
-    <button class="nav-btn active" data-target="input">
-      <span class="n-ico">📥</span>
-      <span>Input</span>
-    </button>
-    <button class="nav-btn" data-target="result">
-      <span class="n-ico">📊</span>
-      <span>Hasil</span>
-    </button>
-    <button class="nav-btn" data-target="journal">
-      <span class="n-ico">📓</span>
-      <span>Jurnal</span>
-    </button>
+  <!-- TEMPLATE PDF (DICETAK VIA SAVE AS PDF) -->
+  <div id="printSheet"></div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="input"><span>Input</span></button>
+    <button class="nav-btn" data-tab="result"><span>Hasil</span></button>
+    <button class="nav-btn" data-tab="journal"><span>Riwayat</span></button>
   </nav>
 
   <script>
-    let selectedImages = [];
-    let lastResult = null;
-    const JOURNAL_KEY = 'bsjp_copilot_journal_v1';
+    const CACHE_KEY = 'bsjp_local_cache_v1';
+    let lastAnalysis = null;
 
     const $ = id => document.getElementById(id);
     const fmtRp = n => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
 
-    function isMobile() { return window.innerWidth <= 880; }
+    function isMobile() { return window.innerWidth <= 900; }
     function switchTab(tab) {
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.target === tab);
-      });
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       if (!isMobile()) {
         $('inputPanel').classList.remove('mobile-hidden');
         $('resultCard').classList.remove('mobile-hidden');
@@ -401,11 +514,8 @@
       $('inputPanel').classList.toggle('mobile-hidden', tab !== 'input');
       $('resultCard').classList.toggle('mobile-hidden', tab !== 'result');
       $('journalCard').classList.toggle('mobile-hidden', tab !== 'journal');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.target));
-    });
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
     window.addEventListener('resize', () => {
       if (!isMobile()) switchTab('input');
     });
@@ -413,291 +523,212 @@
 
     $('btnTheme').addEventListener('click', () => {
       const root = document.documentElement;
-      const isDark = root.getAttribute('data-theme') === 'dark';
-      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
-      $('btnTheme').textContent = isDark ? 'Gelap' : 'Terang';
+      const dark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', dark ? 'light' : 'dark');
+      $('btnTheme').textContent = dark ? 'Tema Gelap' : 'Tema Terang';
     });
 
-    $('btnToggleInput').addEventListener('click', () => {
-      const p = $('inputPanel');
-      const hidden = p.classList.toggle('hidden');
-      $('mainGrid').style.gridTemplateColumns = hidden ? '1fr' : '';
-      $('btnToggleInput').textContent = hidden ? 'Tampilkan Input' : 'Sembunyikan Input';
-    });
-
-    // Kompres gambar di sisi klien agar payload ke /api/parse-stock tetap ringan
-    async function compressImageFile(file, maxWidth = 1280, quality = 0.82) {
-      const rawUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-
-      const img = await new Promise((resolve, reject) => {
-        const el = new Image();
-        el.onload = () => resolve(el);
-        el.onerror = reject;
-        el.src = rawUrl;
-      });
-
-      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-      const outUrl = canvas.toDataURL('image/jpeg', quality);
-      return { mimeType: 'image/jpeg', data: outUrl };
-    }
-
-    $('uploadZone').addEventListener('click', () => $('fileInput').click());
-    $('fileInput').addEventListener('change', async (e) => {
-      const files = Array.from(e.target.files || []).slice(0, 4);
-      selectedImages = [];
-      for (const file of files) {
-        try {
-          const compressed = await compressImageFile(file);
-          selectedImages.push(compressed);
-        } catch {
-          const dataUrl = await new Promise(resolve => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.readAsDataURL(file);
-          });
-          selectedImages.push({ mimeType: file.type || 'image/jpeg', data: dataUrl });
-        }
-      }
-      renderPreviews();
-    });
-
-    function renderPreviews() {
-      const grid = $('previewGrid');
-      grid.innerHTML = '';
-      selectedImages.forEach((img, idx) => {
-        const div = document.createElement('div');
-        div.className = 'preview-item';
-        div.innerHTML = `<img src="${img.data}" alt="ss-${idx}" /><button type="button" data-idx="${idx}">×</button>`;
-        div.querySelector('button').addEventListener('click', () => {
-          selectedImages.splice(idx, 1);
-          renderPreviews();
-        });
-        grid.appendChild(div);
-      });
-      $('btnParseAI').disabled = selectedImages.length === 0;
-      $('aiStatus').textContent = selectedImages.length
-        ? `${selectedImages.length} gambar siap dibaca Gemini AI.`
-        : 'Belum ada gambar dipilih.';
-      $('aiStatus').className = 'status-msg';
-    }
-
-    $('btnParseAI').addEventListener('click', async () => {
-      const btn = $('btnParseAI');
-      const status = $('aiStatus');
-      btn.disabled = true;
-      btn.textContent = 'Sedang membaca gambar...';
-      status.textContent = 'Mengirim screenshot ke Gemini AI...';
-      status.className = 'status-msg';
-
-      try {
-        const resp = await fetch('/api/parse-stock', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ images: selectedImages })
-        });
-        const json = await resp.json().catch(() => ({}));
-        if (!resp.ok || !json.ok) {
-          const msg = json.error || `HTTP ${resp.status}`;
-          throw new Error(json.detail ? `${msg} — ${json.detail}` : msg);
-        }
-        const d = json.data;
-        if (!d.is_stockbit) {
-          status.textContent = 'Bukan screenshot Stockbit: ' + (d.notes || '');
-          status.className = 'status-msg err';
-          return;
-        }
-        fillForm(d);
-        $('chkVerify').checked = false;
-        status.textContent = d.date_mismatch
-          ? '⚠️ Ada beda tanggal antar tab! Cek kembali sebelum centang verifikasi.'
-          : `✅ Berhasil dibaca (${json.model || 'Gemini'}). Cek angka lalu centang verifikasi.`;
-        status.className = d.date_mismatch ? 'status-msg err' : 'status-msg ok';
-        runAnalysis(false);
-      } catch (err) {
-        status.textContent = 'Error: ' + err.message;
-        status.className = 'status-msg err';
-      } finally {
-        btn.disabled = selectedImages.length === 0;
-        btn.textContent = 'Baca Gambar dengan Gemini AI';
-      }
-    });
-
-    function fillForm(d) {
-      if (d.ticker) $('f_ticker').value = d.ticker.toUpperCase();
-      if (d.jam_wib) $('f_jam').value = d.jam_wib;
-      if (d.data_date) $('f_date').value = d.data_date;
-      if (d.broker_date) $('f_broker_date').value = d.broker_date;
-      if (d.last_price != null) $('f_price').value = d.last_price;
-      if (d.prev_close != null) $('f_prev').value = d.prev_close;
-      if (d.avg_price != null) $('f_avg').value = d.avg_price;
-      if (d.ma5 != null) $('f_ma5').value = d.ma5;
-      if (d.ma10 != null) $('f_ma10').value = d.ma10;
-      if (d.ma20 != null) $('f_ma20').value = d.ma20;
-      if (d.ara != null) $('f_ara').value = d.ara;
-      if (d.arb != null) $('f_arb').value = d.arb;
-      if (d.val_billion != null) $('f_val').value = d.val_billion;
-      if (d.foreign_net_billion != null) $('f_foreign').value = d.foreign_net_billion;
-      if (d.total_bid_lot != null) $('f_bid').value = d.total_bid_lot;
-      if (d.total_ask_lot != null) $('f_ask').value = d.total_ask_lot;
-      if (d.top_buyers) $('f_buyers').value = d.top_buyers;
-      if (d.top_sellers) $('f_sellers').value = d.top_sellers;
-      if (d.notes) $('f_notes').value = d.notes;
-      if (d.trade_flow_bias) {
-        const b = d.trade_flow_bias.toUpperCase();
-        if (b.includes('ACC')) $('f_flow').value = 'ACC';
-        else if (b.includes('DIST')) $('f_flow').value = 'DIST';
-        else $('f_flow').value = 'NEUTRAL';
-      }
-    }
+    $('btnClearPaste').addEventListener('click', () => { $('quickPaste').value = ''; });
 
     $('btnApplyPaste').addEventListener('click', () => {
-      const text = $('quickPaste').value.trim();
-      if (!text) return;
-      const getVal = key => {
-        const m = text.match(new RegExp(key + '\\s*:\\s*([^|]+)', 'i'));
+      const txt = $('quickPaste').value.trim();
+      if (!txt) return;
+      const pick = k => {
+        const m = txt.match(new RegExp(k + '\\s*:\\s*([^|]+)', 'i'));
         return m ? m[1].trim() : '';
       };
-      const ticker = getVal('TICKER'); if (ticker) $('f_ticker').value = ticker.toUpperCase();
-      const jam = getVal('JAM'); if (jam) $('f_jam').value = jam;
-      const harga = parseFloat(getVal('HARGA')); if (!isNaN(harga)) $('f_price').value = harga;
-      const avg = parseFloat(getVal('AVG')); if (!isNaN(avg)) $('f_avg').value = avg;
-      const ma = getVal('MA5/10/20');
+      if (pick('TICKER')) $('f_ticker').value = pick('TICKER').toUpperCase();
+      if (pick('HARGA')) $('f_price').value = parseFloat(pick('HARGA'));
+      if (pick('PREV')) $('f_prev').value = parseFloat(pick('PREV'));
+      if (pick('AVG')) $('f_avg').value = parseFloat(pick('AVG'));
+      if (pick('VAL')) $('f_val').value = parseFloat(pick('VAL').replace(/[^\d.-]/g, ''));
+      if (pick('FOREIGN')) $('f_foreign').value = parseFloat(pick('FOREIGN').replace(/[^\d.-]/g, ''));
+      if (pick('BID')) $('f_bid').value = parseFloat(pick('BID').replace(/[^\d.-]/g, ''));
+      if (pick('ASK')) $('f_ask').value = parseFloat(pick('ASK').replace(/[^\d.-]/g, ''));
+      if (pick('ARB')) $('f_arb').value = parseFloat(pick('ARB'));
+      const ma = pick('MA5/10/20');
       if (ma) {
-        const parts = ma.split('/').map(Number);
-        if (!isNaN(parts[0])) $('f_ma5').value = parts[0];
-        if (!isNaN(parts[1])) $('f_ma10').value = parts[1];
-        if (!isNaN(parts[2])) $('f_ma20').value = parts[2];
+        const [a, b, c] = ma.split('/').map(Number);
+        if (!isNaN(a)) $('f_ma5').value = a;
+        if (!isNaN(b)) $('f_ma10').value = b;
+        if (!isNaN(c)) $('f_ma20').value = c;
       }
-      const val = getVal('VAL'); if (val) $('f_val').value = parseFloat(val.replace(/[^\d.-]/g, ''));
-      const fgn = getVal('FOREIGN'); if (fgn) $('f_foreign').value = parseFloat(fgn.replace(/[^\d.-]/g, ''));
-      const tb = getVal('TOP_BUY'); if (tb) $('f_buyers').value = tb;
-      const ts = getVal('TOP_SELL'); if (ts) $('f_sellers').value = ts;
-      const note = getVal('NOTE'); if (note) $('f_notes').value = note;
       runAnalysis(true);
     });
 
-    $('btnResetForm').addEventListener('click', () => {
+    $('btnReset').addEventListener('click', () => {
       document.querySelectorAll('#inputPanel input').forEach(el => {
         if (el.id === 'f_capital') el.value = 4000000;
-        else if (el.id === 'f_fee_buy') el.value = 0.15;
-        else if (el.type === 'checkbox') el.checked = false;
-        else if (el.type !== 'file') el.value = '';
+        else if (el.id === 'f_fee') el.value = 0.15;
+        else el.value = '';
       });
       $('f_flow').value = '';
-      selectedImages = [];
-      renderPreviews();
+      $('f_candle').value = 'UNKNOWN';
     });
 
-    $('btnAnalyze').addEventListener('click', () => runAnalysis(true));
-    function runAnalysis(autoSwitchToResult) {
+    function runAnalysis(goResult) {
       const ticker = ($('f_ticker').value || '').trim().toUpperCase();
+      const dateStr = ($('f_date').value || '').trim() || new Date().toLocaleDateString('id-ID');
+      const jam = ($('f_jam').value || '').trim() || '-';
       const price = parseFloat($('f_price').value);
       const prev = parseFloat($('f_prev').value);
       const avg = parseFloat($('f_avg').value);
-      const ma5 = parseFloat($('f_ma5').value);
-      const ma20 = parseFloat($('f_ma20').value);
-      const arb = parseFloat($('f_arb').value);
       const valB = parseFloat($('f_val').value);
       const fgnB = parseFloat($('f_foreign').value);
+      const arb = parseFloat($('f_arb').value);
+      const ma5 = parseFloat($('f_ma5').value);
+      const ma10 = parseFloat($('f_ma10').value);
+      const ma20 = parseFloat($('f_ma20').value);
       const bid = parseFloat($('f_bid').value);
       const ask = parseFloat($('f_ask').value);
       const flow = $('f_flow').value;
-      const dMain = ($('f_date').value || '').trim().toLowerCase();
-      const dBroker = ($('f_broker_date').value || '').trim().toLowerCase();
-      const verified = $('chkVerify').checked;
-
+      const candle = $('f_candle').value;
+      const buyers = ($('f_buyers').value || '').trim() || '-';
+      const sellers = ($('f_sellers').value || '').trim() || '-';
+      const notes = ($('f_notes').value || '').trim() || '-';
       const capital = parseFloat($('f_capital').value) || 4000000;
-      const feeBuy = (parseFloat($('f_fee_buy').value) || 0.15) / 100;
+      const fee = (parseFloat($('f_fee').value) || 0.15) / 100;
 
       const checks = [];
-      let hardFail = false;
-      let warn = false;
-
-      if (!ticker || isNaN(price)) {
-        checks.push({ type: 'fail', text: 'Data wajib (Ticker / Harga) belum lengkap.' });
-        hardFail = true;
-      } else {
-        checks.push({ type: 'pass', text: `Ticker ${ticker} terdeteksi di harga ${price}.` });
-      }
-      if (dMain && dBroker && dMain !== dBroker) {
-        checks.push({ type: 'warn', text: `Selisih tanggal: Data utama (${dMain}) vs Broker (${dBroker}). Wajib cek ulang sebelum closing.` });
-        warn = true;
-      }
-      if (!isNaN(valB)) {
-        if (valB < 1.0) {
-          checks.push({ type: 'fail', text: `VETO Likuiditas: VAL tipis (${valB}B < 1B). Rawan nyangkut.` });
-          hardFail = true;
-        } else {
-          checks.push({ type: 'pass', text: `Likuiditas memadai (VAL ${valB}B).` });
-        }
-      }
-      if (!isNaN(arb) && !isNaN(price) && price > 0) {
-        const distArbPct = ((price - arb) / price) * 100;
-        if (distArbPct <= 3.0) {
-          checks.push({ type: 'fail', text: `VETO ARB Dekat: Harga ${price} hanya ${distArbPct.toFixed(1)}% di atas ARB (${arb}).` });
-          hardFail = true;
-        }
-      }
-      if (!isNaN(bid) && !isNaN(ask) && ask > 0 && bid / ask < 0.35) {
-        checks.push({ type: 'warn', text: `Tekanan Offer Berat: Total Bid (${bid}) jauh di bawah Offer (${ask}).` });
-        warn = true;
-      }
-      if (flow === 'DIST') {
-        checks.push({ type: 'fail', text: 'VETO Trade Flow: Big Money menunjukkan Net Distribution.' });
-        hardFail = true;
-      } else if (flow === 'ACC') {
-        checks.push({ type: 'pass', text: 'Trade Flow: Big Money menunjukkan Net Accumulation.' });
-      }
-      if (!verified) {
-        checks.push({ type: 'warn', text: 'Belum dicentang verifikasi manusia — status ditahan sampai diverifikasi.' });
-        warn = true;
-      }
-
+      const reasons = [];
       let score = 5.0;
-      if (!isNaN(price) && !isNaN(avg)) score += price >= avg ? 1.2 : -1.2;
-      if (!isNaN(price) && !isNaN(prev)) score += price >= prev ? 0.8 : -1.0;
-      if (!isNaN(price) && !isNaN(ma5)) score += price >= ma5 ? 0.8 : -0.8;
-      if (!isNaN(price) && !isNaN(ma20)) score += price >= ma20 ? 0.7 : -0.7;
-      if (!isNaN(fgnB)) score += fgnB > 0 ? 1.0 : (fgnB < 0 ? -1.0 : 0);
-      if (flow === 'ACC') score += 1.0;
-      if (flow === 'DIST') score -= 1.5;
+      let hardAvoid = false;
+      let hasWarn = false;
+
+      if (!ticker || isNaN(price) || price <= 0) {
+        checks.push({ type: 'fail', text: 'Ticker atau Harga Terakhir belum diisi.' });
+        hardAvoid = true;
+      }
+
+      if (!isNaN(prev) && !isNaN(price) && prev > 0) {
+        const chgPct = ((price - prev) / prev) * 100;
+        if (chgPct <= -5) {
+          score -= 1.2; hasWarn = true;
+          checks.push({ type: 'warn', text: `Turun cukup dalam (${chgPct.toFixed(1)}% dari penutupan kemarin). Rawan lanjut turun jika belum ada pantulan.` });
+          reasons.push(`harga turun ${Math.abs(chgPct).toFixed(1)}% dibanding kemarin`);
+        } else if (chgPct >= 0) {
+          score += 0.8;
+          checks.push({ type: 'pass', text: `Harga bertahan di atas/sama dengan penutupan kemarin (${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(1)}%).` });
+        }
+      }
+
+      if (!isNaN(avg) && !isNaN(price)) {
+        if (price >= avg) {
+          score += 1.2;
+          checks.push({ type: 'pass', text: `Harga di atas/sama dengan rata-rata hari ini (${price} vs ${avg}) — posisi pembeli sore relatif aman.` });
+        } else {
+          score -= 1.0; hasWarn = true;
+          checks.push({ type: 'warn', text: `Harga di bawah rata-rata hari ini (${price} vs ${avg}) — banyak pembeli intraday yang masih floating loss.` });
+          reasons.push(`harga di bawah rata-rata transaksi hari ini (${avg})`);
+        }
+      }
+
+      if (!isNaN(valB)) {
+        if (valB < 1) {
+          score -= 2.0; hardAvoid = true;
+          checks.push({ type: 'fail', text: `Likuiditas sangat tipis (VAL ${valB}B < 1B). Risiko susah jual besok pagi.` });
+          reasons.push(`nilai transaksi tipis (${valB}B)`);
+        } else {
+          score += valB >= 3 ? 1.0 : 0.4;
+          checks.push({ type: 'pass', text: `Likuiditas cukup ramai (VAL ${valB}B).` });
+        }
+      }
+
+      if (!isNaN(arb) && !isNaN(price) && price > 0) {
+        const gapArb = ((price - arb) / price) * 100;
+        if (gapArb <= 3) {
+          score -= 2.2; hardAvoid = true;
+          checks.push({ type: 'fail', text: `Terlalu dekat dengan ARB (${arb}, selisih ${gapArb.toFixed(1)}%).` });
+          reasons.push(`jarak ke batas ARB tinggal ${gapArb.toFixed(1)}%`);
+        }
+      }
+
+      if (!isNaN(bid) && !isNaN(ask) && ask > 0) {
+        const ratio = bid / ask;
+        if (ratio < 0.35) {
+          score -= 1.4; hasWarn = true;
+          checks.push({ type: 'warn', text: `Antrean jual (Ask ${ask.toLocaleString('id-ID')}) jauh lebih tebal dari antrean beli (Bid ${bid.toLocaleString('id-ID')}).` });
+          reasons.push('antrean jual masih jauh lebih tebal dari antrean beli');
+        } else {
+          score += 0.7;
+          checks.push({ type: 'pass', text: 'Antrean beli cukup menopang pergerakan harga.' });
+        }
+      }
+
+      if (!isNaN(fgnB)) {
+        if (fgnB > 0) { score += 0.9; checks.push({ type: 'pass', text: `Asing masuk bersih (+${fgnB}B).` }); }
+        else if (fgnB < 0) { score -= 0.9; checks.push({ type: 'warn', text: `Asing jual bersih (${fgnB}B).` }); }
+      }
+
+      if (flow === 'DIST') {
+        score -= 1.8; hardAvoid = true;
+        checks.push({ type: 'fail', text: 'Broker summary menunjukkan distribusi (barang keluar).' });
+        reasons.push('arah broker masih distribusi');
+      } else if (flow === 'ACC') {
+        score += 1.1;
+        checks.push({ type: 'pass', text: 'Broker summary menunjukkan akumulasi.' });
+      }
+
+      if (candle === 'WEAK') { score -= 0.9; hasWarn = true; reasons.push('candle sore belum menunjukkan pantulan kuat'); }
+      if (candle === 'STRONG') { score += 0.8; }
+
+      if (!isNaN(ma5) && !isNaN(ma20) && !isNaN(price)) {
+        if (price >= ma5 && price >= ma20) score += 0.7;
+        else if (price < ma20) score -= 0.6;
+      }
+
       score = Math.max(0, Math.min(10, Math.round(score * 10) / 10));
 
-      let status = 'WAIT', bannerCls = 'wait', badgeCls = 'badge-wait';
-      if (hardFail || score < 4.5) { status = 'AVOID'; bannerCls = 'avoid'; badgeCls = 'badge-avoid'; }
-      else if (!warn && score >= 7.0) { status = 'BUY CANDIDATE'; bannerCls = 'buy'; badgeCls = 'badge-buy'; }
+      let status = 'WAIT / PANTAU', banner = 'wait', badge = 'badge-wait';
+      let explanationText = '';
+      let entryPlan = 'Tunggu konfirmasi';
+      let trigger = 'Pantau 10 menit sebelum tutup';
+      let allocationRatio = 0;
 
-      let maxLot = 0, totalValue = 0;
-      if (status === 'BUY CANDIDATE' && !isNaN(price) && price > 0) {
-        const costPerLot = price * 100 * (1 + feeBuy);
-        maxLot = Math.floor(capital / costPerLot);
-        totalValue = maxLot * costPerLot;
+      if (hardAvoid || score < 4.5) {
+        status = 'AVOID (HINDARI)'; banner = 'avoid'; badge = 'badge-avoid';
+        explanationText = `Sebaiknya tidak masuk dulu untuk BSJP karena ${reasons.length ? reasons.join(', ') : 'struktur risiko belum mendukung'}. Memaksakan beli di kondisi ini memperbesar peluang rugi saat pembukaan besok.`;
+        entryPlan = !isNaN(arb) && !isNaN(price)
+          ? `Jangan kejar di ${price}. Pantau saja apakah kuat bertahan di atas ${Math.max(arb + 2, Math.floor(price * 0.95))}.`
+          : 'Tahan kas dulu, cari saham lain yang trennya lebih sehat.';
+        trigger = 'Pertimbangkan ulang hanya jika muncul akumulasi besar & harga menembus rata-rata harian.';
+      } else if (!hasWarn && score >= 7.0) {
+        status = 'BUY CANDIDATE'; banner = 'buy'; badge = 'badge-buy';
+        allocationRatio = 1.0;
+        explanationText = 'Kondisi cukup mendukung untuk BSJP: likuiditas terjaga, arah aliran dana tidak melawan, dan posisi harga relatif sehat.';
+        entryPlan = `Cicil masuk di area ${price} s.d. ${!isNaN(avg) ? Math.min(price, avg) : price}.`;
+        trigger = 'Pastikan antrean beli di harga masuk tidak langsung habis disapu.';
+      } else {
+        status = 'WAIT (CICIL KECIL)'; banner = 'wait'; badge = 'badge-wait';
+        allocationRatio = 0.35;
+        explanationText = `Sinyal masih campur aduk (${reasons.length ? reasons.join(', ') : 'beberapa indikator belum selaras'}). Jika tetap ingin ikut, gunakan porsi kecil saja.`;
+        entryPlan = !isNaN(avg) ? `Tunggu di sekitar ${Math.min(price, avg)} (hindari beli di pucuk).` : `Tunggu koreksi sehat di bawah ${price}.`;
+        trigger = 'Cek 5 menit sebelum tutup: pastikan tidak ada guyuran besar di offer.';
       }
 
-      const sl = !isNaN(price) ? Math.floor(price * 0.97) : '—';
-      const tp1 = !isNaN(price) ? Math.ceil(price * 1.03) : '—';
-      const tp2 = !isNaN(price) ? Math.ceil(price * 1.05) : '—';
+      let lot = 0, totalCost = 0;
+      if (!isNaN(price) && price > 0 && allocationRatio > 0) {
+        const perLot = price * 100 * (1 + fee);
+        lot = Math.floor((capital * allocationRatio) / perLot);
+        totalCost = lot * perLot;
+      }
+
+      const sl = !isNaN(price) ? Math.floor(price * 0.97) : null;
+      const tp1 = !isNaN(price) ? Math.ceil(price * 1.03) : null;
+      const tp2 = !isNaN(price) ? Math.ceil(price * 1.05) : null;
 
       $('resTicker').textContent = ticker || '—';
-      $('resTicker').className = `badge ${badgeCls}`;
+      $('resTicker').className = `badge ${badge}`;
       $('resStatus').textContent = status;
-      $('decisionBanner').className = `decision-banner ${bannerCls}`;
+      $('decisionBanner').className = `decision-banner ${banner}`;
       $('resScore').textContent = `${score} / 10`;
-      $('resLot').textContent = `${maxLot} lot`;
-      $('resValue').textContent = fmtRp(totalValue);
-      $('resSL').textContent = sl === '—' ? '—' : `${sl}`;
-      $('resTP').textContent = tp1 === '—' ? '—' : `${tp1} – ${tp2}`;
+      $('resExplanation').textContent = explanationText;
+      $('resEntryPlan').textContent = entryPlan;
+      $('resTrigger').textContent = trigger;
+      $('resLot').textContent = `${lot} lot`;
+      $('resValue').textContent = fmtRp(totalCost);
+      $('resSL').textContent = sl != null ? `${sl} (-3%)` : '—';
+      $('resTP').textContent = tp1 != null ? `${tp1} – ${tp2}` : '—';
 
       const ul = $('vetoList');
       ul.innerHTML = '';
@@ -708,59 +739,205 @@
         ul.appendChild(li);
       });
 
-      lastResult = {
-        date: new Date().toLocaleDateString('id-ID'),
+      lastAnalysis = {
+        id: `${ticker || 'SAHAM'}-${Date.now()}`,
+        date: dateStr,
+        jam,
         ticker: ticker || '-',
         price: isNaN(price) ? 0 : price,
-        score, status, lot: maxLot
+        prev: isNaN(prev) ? null : prev,
+        avg: isNaN(avg) ? null : avg,
+        valB: isNaN(valB) ? null : valB,
+        fgnB: isNaN(fgnB) ? null : fgnB,
+        arb: isNaN(arb) ? null : arb,
+        ma5: isNaN(ma5) ? null : ma5,
+        ma10: isNaN(ma10) ? null : ma10,
+        ma20: isNaN(ma20) ? null : ma20,
+        bid: isNaN(bid) ? null : bid,
+        ask: isNaN(ask) ? null : ask,
+        flow: flow || '-',
+        candle,
+        buyers,
+        sellers,
+        notes,
+        capital,
+        feePct: (fee * 100),
+        score,
+        status,
+        explanationText,
+        entryPlan,
+        trigger,
+        lot,
+        totalCost,
+        sl,
+        tp: tp1 != null ? `${tp1} – ${tp2}` : '-',
+        checks,
+        savedAt: new Date().toISOString()
       };
 
-      if (autoSwitchToResult && isMobile()) {
-        switchTab('result');
-      }
+      if (goResult && isMobile()) switchTab('result');
     }
 
-    function loadJournal() {
-      try { return JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]'); }
+    // Cache lokal saja
+    function getCache() {
+      try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '[]'); }
       catch { return []; }
     }
-    function renderJournal() {
-      const rows = loadJournal();
+    function setCache(rows) {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(rows));
+      renderCache();
+    }
+    function renderCache() {
+      const rows = getCache();
+      $('cachePill').textContent = `Cache Lokal: ${rows.length} saham`;
       const tb = $('journalBody');
-      tb.innerHTML = rows.length ? '' : '<tr><td colspan="6" style="color:var(--muted); text-align:center;">Belum ada catatan jurnal.</td></tr>';
-      rows.slice().reverse().forEach(r => {
+      tb.innerHTML = rows.length
+        ? ''
+        : '<tr><td colspan="6" style="color:var(--muted); text-align:center;">Belum ada analisa di cache lokal.</td></tr>';
+
+      rows.forEach((r, idx) => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${r.date}</td><td><strong>${r.ticker}</strong></td><td>${r.price}</td><td>${r.score}</td><td>${r.status}</td><td>${r.lot}</td>`;
+        tr.innerHTML = `
+          <td>${r.date}</td>
+          <td><strong>${r.ticker}</strong></td>
+          <td>${r.price}</td>
+          <td>${r.score}</td>
+          <td>${r.status}</td>
+          <td class="row-actions">
+            <button class="sm" data-pdf="${idx}">PDF</button>
+            <button class="danger sm" data-del="${idx}">Hapus</button>
+          </td>
+        `;
+        tr.querySelector('[data-pdf]').addEventListener('click', () => exportSinglePDF(rows[idx]));
+        tr.querySelector('[data-del]').addEventListener('click', () => {
+          const next = getCache();
+          next.splice(idx, 1);
+          setCache(next);
+        });
         tb.appendChild(tr);
       });
     }
+
     $('btnSaveJournal').addEventListener('click', () => {
-      if (!lastResult || lastResult.ticker === '-') return alert('Jalankan analisa dulu sebelum menyimpan.');
-      const rows = loadJournal();
-      rows.push(lastResult);
-      localStorage.setItem(JOURNAL_KEY, JSON.stringify(rows));
-      renderJournal();
-    });
-    $('btnClearJournal').addEventListener('click', () => {
-      if (!confirm('Hapus semua catatan jurnal?')) return;
-      localStorage.removeItem(JOURNAL_KEY);
-      renderJournal();
-    });
-    $('btnExportCSV').addEventListener('click', () => {
-      const rows = loadJournal();
-      if (!rows.length) return alert('Jurnal masih kosong.');
-      const header = 'Tanggal,Ticker,Harga,Skor,Status,Lot\n';
-      const body = rows.map(r => [r.date, r.ticker, r.price, r.score, `"${r.status}"`, r.lot].join(',')).join('\n');
-      const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'jurnal-bsjp.csv';
-      a.click();
-      URL.revokeObjectURL(url);
+      if (!lastAnalysis || lastAnalysis.ticker === '-') return alert('Jalankan analisa dulu sebelum menyimpan.');
+      const rows = getCache();
+      rows.unshift(lastAnalysis);
+      setCache(rows);
+      alert('Tersimpan di cache lokal perangkat ini.');
     });
 
-    renderJournal();
+    $('btnClearJournal').addEventListener('click', () => {
+      if (!confirm('Hapus semua riwayat analisa di cache lokal perangkat ini?')) return;
+      localStorage.removeItem(CACHE_KEY);
+      renderCache();
+    });
+
+    // Ekspor PDF rapi (via dialog Cetak -> Simpan sebagai PDF)
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function exportSinglePDF(item) {
+      if (!item || item.ticker === '-') return alert('Belum ada data analisa untuk diekspor.');
+      const checksHtml = (item.checks || []).map(c =>
+        `<li><strong>[${escapeHtml(c.type.toUpperCase())}]</strong> ${escapeHtml(c.text)}</li>`
+      ).join('');
+
+      $('printSheet').innerHTML = `
+        <div class="pdf-header">
+          <div>
+            <h2>Laporan Analisa BSJP — ${escapeHtml(item.ticker)}</h2>
+            <div style="font-size:12px; color:#334155;">Keputusan: <strong>${escapeHtml(item.status)}</strong> • Skor: <strong>${escapeHtml(item.score)} / 10</strong></div>
+          </div>
+          <div class="pdf-meta">
+            Tanggal Data: ${escapeHtml(item.date)} (${escapeHtml(item.jam)})<br/>
+            Dicetak: ${new Date().toLocaleString('id-ID')}
+          </div>
+        </div>
+
+        <div class="pdf-box">
+          <div style="font-weight:700; margin-bottom:4px;">Penjelasan Singkat</div>
+          <div style="font-size:12px;">${escapeHtml(item.explanationText)}</div>
+        </div>
+
+        <div class="pdf-grid">
+          <div class="pdf-cell"><small>Saran Harga Masuk / Tunggu</small><strong>${escapeHtml(item.entryPlan)}</strong></div>
+          <div class="pdf-cell"><small>Syarat Konfirmasi</small><strong>${escapeHtml(item.trigger)}</strong></div>
+          <div class="pdf-cell"><small>Harga Terakhir / Avg / Prev</small><strong>${item.price} / ${item.avg ?? '-'} / ${item.prev ?? '-'}</strong></div>
+          <div class="pdf-cell"><small>Likuiditas (VAL) &amp; Foreign Net</small><strong>${item.valB ?? '-'}B / ${item.fgnB ?? '-'}B</strong></div>
+          <div class="pdf-cell"><small>Rekomendasi Porsi &amp; Modal</small><strong>${item.lot} lot (${fmtRp(item.totalCost)})</strong></div>
+          <div class="pdf-cell"><small>Stop Loss (-3%) &amp; Target Pagi</small><strong>${item.sl ?? '-'} / ${escapeHtml(item.tp)}</strong></div>
+        </div>
+
+        <div class="pdf-box">
+          <div style="font-weight:700; margin-bottom:4px;">Rincian Faktor yang Diperiksa</div>
+          <ul style="margin-left:18px; font-size:11.5px;">${checksHtml || '<li>-</li>'}</ul>
+        </div>
+
+        <div style="font-size:11.5px; color:#334155;">
+          <strong>Broker:</strong> Buy ${escapeHtml(item.buyers)} | Sell ${escapeHtml(item.sellers)} | Arah: ${escapeHtml(item.flow)}<br/>
+          <strong>Catatan:</strong> ${escapeHtml(item.notes)}
+        </div>
+
+        <div class="pdf-note">
+          Catatan: Laporan ini merupakan alat bantu keputusan BSJP berbasis input manual dan cache lokal, bukan rekomendasi investasi resmi. Pilih <em>Save as PDF / Simpan sebagai PDF</em> pada jendela cetak.
+        </div>
+      `;
+      window.print();
+    }
+
+    function exportAllPDF() {
+      const rows = getCache();
+      if (!rows.length) return alert('Cache lokal masih kosong.');
+      const bodyRows = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(r.date)}<br/><span style="color:#64748b;">${escapeHtml(r.jam || '')}</span></td>
+          <td><strong>${escapeHtml(r.ticker)}</strong></td>
+          <td>${r.price}</td>
+          <td>${r.score}/10</td>
+          <td><strong>${escapeHtml(r.status)}</strong></td>
+          <td>${escapeHtml(r.entryPlan)}</td>
+          <td>SL: ${r.sl ?? '-'}<br/>TP: ${escapeHtml(r.tp || '-')}</td>
+        </tr>
+      `).join('');
+
+      $('printSheet').innerHTML = `
+        <div class="pdf-header">
+          <div>
+            <h2>Rekap Jurnal Analisa BSJP (Cache Lokal)</h2>
+            <div style="font-size:12px; color:#334155;">Total tercatat: <strong>${rows.length} saham</strong></div>
+          </div>
+          <div class="pdf-meta">Dicetak: ${new Date().toLocaleString('id-ID')}</div>
+        </div>
+
+        <table class="pdf-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tanggal</th>
+              <th>Saham</th>
+              <th>Harga</th>
+              <th>Skor</th>
+              <th>Keputusan</th>
+              <th>Saran Masuk / Tunggu</th>
+              <th>Plan</th>
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+        </table>
+
+        <div class="pdf-note">
+          Catatan: Data bersumber dari cache lokal perangkat ini. Pilih <em>Save as PDF / Simpan sebagai PDF</em> pada jendela cetak.
+        </div>
+      `;
+      window.print();
+    }
+
+    $('btnExportCurrentPDF').addEventListener('click', () => exportSinglePDF(lastAnalysis));
+    $('btnExportAllPDF').addEventListener('click', exportAllPDF);
+
+    renderCache();
   </script>
 </body>
 </html>
